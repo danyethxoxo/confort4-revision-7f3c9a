@@ -14,13 +14,12 @@ conservan una página informativa con noindex y salen del sitemap.
 Las fotos siguen la política SDR y tamaños adaptativos; los metadatos utilizan
 URLs HTTPS absolutas válidas. El logo es SVG de trazados, sin imagen incrustada.
 
-El sitio está preparado para publicarse en https://confort4.mx/.
-La activación pública depende de los registros DNS de GoDaddy y la verificación
-de GitHub Pages. El build genera canonicals, metadatos sociales, sitemap y
-robots.txt con el dominio propio.
+El sitio está publicado en https://confort4.mx/ mediante GitHub Pages. El build
+genera canonicals, metadatos sociales, sitemap.xml y robots.txt en la raíz. El
+flujo programado actualiza el contenido publicado y las páginas exportadas.
 
-Se genera robots.txt junto al sitio y se servirá desde la raíz del dominio.
 La indexación de páginas privadas/retiradas se controla con meta robots noindex.
+Un título descriptivo de inicio identifica la marca Confort4 y su servicio en CDMX.
 
 ## Seguimiento que requiere la cuenta del propietario
 

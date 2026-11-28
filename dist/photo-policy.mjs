@@ -27,4 +27,4 @@ export function photoGatewayURL(value,profile='card'){
 }
 export function savePhotoData(connection=globalThis.navigator?.connection){return connection?.saveData===true||['slow-2g','2g'].includes(connection?.effectiveType);}
 export function galleryImageURL(thumb){const width=(globalThis.innerWidth||1440)*(globalThis.devicePixelRatio||1);return width<=960?thumb.dataset.galleryMobile||thumb.dataset.gallery:width<=1440?thumb.dataset.galleryCard||thumb.dataset.gallery:thumb.dataset.gallery;}
-export function applyGalleryImage(image,thumb){if(thumb.dataset.gallerySet){image.srcset=thumb.dataset.gallerySet;image.sizes='100vw';}image.src=galleryImageURL(thumb);}
+export function applyGalleryImage(image,thumb){if(thumb.dataset.gallerySet){image.srcset=thumb.dataset.gallerySet;image.sizes='(max-width: 1432px) 92vw, 1324px';}image.src=galleryImageURL(thumb);}

@@ -11,7 +11,7 @@ assert.equal(svg('confort4-vector.svg').querySelector('svg>circle').getAttribute
 const titles=new Set();let indexed=0;
 for(const file of pages){
  const doc=new JSDOM(fs.readFileSync(new URL(file,base),'utf8')).window.document;
- if(file==='index.html')assert.equal(doc.title,'Confort 4');
+ if(file==='index.html')assert.equal(doc.title,'Confort4 | Bienes raíces en CDMX');
  else assert(doc.title.includes('Confort4'),'Brand must be in every page title');
  const robots=doc.querySelector('meta[name=robots]')?.content;
  if(!robots?.includes('noindex')){
@@ -21,7 +21,7 @@ for(const file of pages){
   const image=doc.querySelector('meta[property="og:image"]').content;assert.equal(new URL(image).protocol,'https:');assert(!image.includes('confort4-revision-7f3c9a/https:'));
   assert.equal(doc.querySelector('meta[property="og:url"]').content,canonical);
   const graph=JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
-  const agency=graph.find(n=>n['@type']==='RealEstateAgent');assert.equal(agency.memberOf.name,'KW Premier');assert(!agency.sameAs.includes('https://www.kwpremieroficial.com/'),'Affiliation is not identity');assert(!agency.aggregateRating,'Do not claim self-serving review stars');
+  const agency=graph.find(n=>n['@type']==='RealEstateAgent');if(file==='index.html'){assert.equal(graph.find(n=>n['@type']==='WebSite').name,'Confort4 by KW');assert(doc.title.startsWith('Confort4 |'));}assert.equal(agency.memberOf.name,'KW Premier');assert(!agency.sameAs.includes('https://www.kwpremieroficial.com/'),'Affiliation is not identity');assert(!agency.aggregateRating,'Do not claim self-serving review stars');
   if(file.startsWith('inmueble-'))assert(graph.some(n=>n['@type']==='RealEstateListing'));
  }
  assert.equal(doc.querySelectorAll('.brand-logo svg image').length,0,'The vector logo must not embed a bitmap');

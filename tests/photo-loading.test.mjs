@@ -11,7 +11,7 @@ for(const property of properties){
  const hero=doc.querySelector('#gallery-main'),preload=doc.querySelector('link[rel="preload"][as="image"]');
  assert.ok(preload);assert.equal(preload.getAttribute('imagesrcset'),hero.getAttribute('srcset'));
  assert.equal(preload.getAttribute('imagesizes'),hero.getAttribute('sizes'));
- assert.equal(hero.getAttribute('fetchpriority'),'high');
+ assert.equal(hero.getAttribute('fetchpriority'),'high');assert.equal(hero.getAttribute('sizes'),'(max-width: 1432px) 92vw, 1324px');
  assert(!hero.getAttribute('src').includes('/functions/v1/'));
  for(const thumbnail of doc.querySelectorAll('[data-gallery] img'))assert.equal(thumbnail.getAttribute('loading'),'lazy');
 }
