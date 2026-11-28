@@ -11,6 +11,7 @@ assert.equal(svg('confort4-vector.svg').querySelector('svg>circle').getAttribute
 const titles=new Set();let indexed=0;
 for(const file of pages){
  const doc=new JSDOM(fs.readFileSync(new URL(file,base),'utf8')).window.document;
+ const favicon=doc.querySelector('link[rel=icon]');assert.equal(favicon?.getAttribute('href'),'assets/favicon-192.png');assert(fs.existsSync(new URL('assets/favicon-192.png',base)));
  if(file==='index.html')assert.equal(doc.title,'Confort4 | Bienes raíces en CDMX');
  else assert(doc.title.includes('Confort4'),'Brand must be in every page title');
  const robots=doc.querySelector('meta[name=robots]')?.content;
