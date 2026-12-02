@@ -13,7 +13,7 @@ assert(privacySummary('review').includes('permiso separado'));
 for(const file of ['contacto.html','resena.html','vender.html','rentar.html','comprar.html','propiedades.html']){
  const doc=new JSDOM(fs.readFileSync(new URL(file,root),'utf8')).window.document;
  for(const form of doc.querySelectorAll('form.site-form')){
-  assert(form.querySelector('.privacy-summary a[href="privacidad.html"]'));
+  assert(form.querySelector('.privacy-summary a[href="privacidad/"]'));
   if(form.dataset.kind==='contact'){
    const row=form.querySelector('.contact-consent-row');
    const disclosure=form.querySelector('details.contact-privacy');

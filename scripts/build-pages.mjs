@@ -1,3 +1,4 @@
+import {cleanHTMLLinks,cleanPageURL} from '../dist/page-links.mjs';
 import {buildPropertyRoutes} from '../dist/property-route-model.mjs';
 import {renderHeaderNavigation} from '../dist/header-render.mjs';
 import {headerConfig} from '../dist/header-model.mjs';
@@ -15,7 +16,7 @@ for(const [source,target] of [['dist/lenis.mjs','lenis.mjs'],['dist/lenis.css','
 const snapshot=process.argv.includes('--live')?JSON.parse(read('.cache/public-site.json')):null;
 const content=snapshot?.content||JSON.parse(read('content/site.json'));validateContent(content);
 const properties=snapshot?.properties||JSON.parse(read('content/inventory.json'));
-const articleRoutes=Object.fromEntries(content.posts.filter(p=>p.published).map(p=>[p.slug,'lectura-'+p.slug+'.html']));
+const articleRoutes=Object.fromEntries(content.posts.filter(p=>p.published).map(p=>[p.slug,'lectura-'+p.slug+'/']));
 const storedPropertyRoutes=JSON.parse(read('content/property-routes.json'));
 const propertyRoutes=buildPropertyRoutes(properties,storedPropertyRoutes);
 write('dist/routes.mjs','export const articleRoutes='+JSON.stringify(articleRoutes)+';\nexport const propertyRoutes='+JSON.stringify(propertyRoutes)+';\n');
@@ -38,7 +39,11 @@ const footer=read('templates/footer.html').replace('{{CONFORT4_LOGO}}',read('dis
 const whatsappURL=content.team?.members?.map(member=>member.contact).find(url=>/^https:\/\/wa\.me\/\d+(?:[?].*)?$/.test(url||''));
 const floatingWhatsApp=whatsappURL?read('templates/whatsapp-float.html').replace('{{WHATSAPP_URL}}',e(whatsappURL)):'';
 const routes=[['index','home','Compra, vende y renta en CDMX'],['quienes-somos','team','Quiénes somos'],['vender','vender','Vender una propiedad'],['comprar','comprar','Comprar una propiedad'],['rentar','rentar','Rentar una propiedad'],['propiedades','catalog','Propiedades'],['propiedad','property','Detalle de propiedad'],['blog','blog','Guías inmobiliarias'],['articulo','article','Lecturas Confort4'],['recursos','resources','Herramientas y checklists'],['preguntas','faq','Preguntas frecuentes'],['contacto','contact','Contacto'],['resena','review','Dejar una reseña'],['privacidad','privacy','Privacidad'],['admin','admin','Acceso del equipo']];
-for(const post of content.posts.filter(p=>p.published))routes.push([articleRoutes[post.slug].slice(0,-5),'article',post.title,{slug:post.slug}]);
+for(const route of [...routes])if(route[0]!=='index'){const legacy=route[0];route[0]=legacy+'/index';routes.push([legacy,route[1],route[2],{legacy:true,redirect:true}]);}
+for(const post of content.posts.filter(p=>p.published)){
+ routes.push([articleRoutes[post.slug]+'index','article',post.title,{slug:post.slug}]);
+ routes.push(['lectura-'+post.slug,'article',post.title,{slug:post.slug,legacy:true,redirect:true}]);
+}
 for(const property of properties){
  routes.push([propertyRoutes[property.id]+'index','property',property.titulo,{id:property.id}]);
  routes.push(['inmueble-'+property.id,'property',property.titulo,{id:property.id,legacy:true}]);
@@ -47,7 +52,7 @@ for(const [id,route] of Object.entries(storedPropertyRoutes))if(!properties.some
 // Preserve previously shared URLs while removing inactive listing details from fallback HTML.
 for(const file of fs.readdirSync(path.join(root,'dist'))){
  const oldPost=file.match(/^lectura-(.+)\.html$/);
- if(oldPost&&!articleRoutes[oldPost[1]])routes.push([file.slice(0,-5),'article','Artículo no disponible',{slug:oldPost[1]}]);
+ if(oldPost&&!articleRoutes[oldPost[1]]){routes.push([file.slice(0,-5)+'/index','article','Artículo no disponible',{slug:oldPost[1]}]);routes.push([file.slice(0,-5),'article','Artículo no disponible',{slug:oldPost[1],legacy:true,redirect:true}]);}
  const match=file.match(/^inmueble-([a-f0-9-]{36})\.html$/);
  if(match&&!properties.some(property=>property.id===match[1]))routes.push([file.slice(0,-5),'property','Propiedad no disponible',{id:match[1]}]);
 }
@@ -60,20 +65,21 @@ for(const [file,page,title,params={}] of routes){
  main=main.replace('id="operaciones-cerradas"','id="operaciones-cerradas" hidden data-history-pending');
  const indexable=!params.legacy&&page!=='admin'&&!(['article','property'].includes(page)&&!post&&!property);
  const pageHeader=header.replace('{{HEADER_NAVIGATION}}',renderHeaderNavigation(content,file+'.html'));
- const canonicalPath=property?propertyRoutes[property.id]:null;
+ const canonicalPath=property?propertyRoutes[property.id]:cleanPageURL(file+'.html');
  const seo=pageSEO({page,file,title,content,property,post,origin,indexable,canonicalPath}),jsonld=seo.jsonld;
  let html=`<!doctype html><html lang="es-MX"><head>
  <meta charset="utf-8">${params.legacy&&property?`<meta http-equiv="refresh" content="0;url=${seo.url}">`:''}<meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://iloetojomzqtadkithtv.supabase.co; frame-src 'self' https://maps.google.com https://www.google.com; object-src 'none'; base-uri ${file.endsWith('/index')?"'self'":"'none'"}; form-action 'none'">${file.endsWith('/index')?`<base href="${origin}">`:''}${page==='admin'?'<link rel="stylesheet" href="editor.css?v=20261124clientblurcontrol">':''}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
- <style>html.header-preparing .header{visibility:hidden;opacity:0}</style><script src="header-boot.js?v=20261121review"></script>
- ${coverPhoto?`<link rel="preload" as="image" href="${safeImage(coverPhoto)}" imagesrcset="${safeImageSet(coverPhoto)}" imagesizes="${page==='property'?'(max-width: 1432px) 92vw, 1324px':'100vw'}" fetchpriority="high">`:''}<title>${e(seo.title)}</title><meta name="description" content="${e(seo.description)}">${!indexable&&!property?'':`<link rel="canonical" href="${seo.url}">`}
+ <script src="page-links-boot.js?v=20261202cleanlinks"></script><style>html.header-preparing .header{visibility:hidden;opacity:0}</style><script src="header-boot.js?v=20261121review"></script>
+ ${coverPhoto?`<link rel="preload" as="image" href="${safeImage(coverPhoto)}" imagesrcset="${safeImageSet(coverPhoto)}" imagesizes="${page==='property'?'(max-width: 1432px) 92vw, 1324px':'100vw'}" fetchpriority="high">`:''}<title>${e(seo.title)}</title><meta name="description" content="${e(seo.description)}">${!indexable&&!property&&!params.redirect?'':`<link rel="canonical" href="${seo.url}">`}
  <meta name="robots" content="${indexable?'index,follow,max-image-preview:large':'noindex,nofollow'}"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="Confort4 by KW"><meta property="og:url" content="${seo.url}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(seo.title)}"><meta name="twitter:description" content="${e(seo.description)}"><meta name="twitter:image" content="${e(seo.image)}"><meta property="og:title" content="${e(seo.title)}"><meta property="og:description" content="${e(seo.description)}"><meta property="og:type" content="${seo.type}"><meta property="og:image" content="${e(seo.image)}">
  ${page!=='admin'?'<script src="image-motion-boot.js?v=20261121review"></script>':''}${page==='home'?'<script src="motion-boot.js?v=20261121review"></script>':''}${page==='team'?'<script src="team-boot.js?v=20261121review"></script>':''}<link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="preload" href="assets/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css?v=20261113kwccc"><link rel="stylesheet" href="modules.css?v=20261128galleryhero2"><link rel="stylesheet" href="identity.css?v=20261124clientblurcontrol"><link rel="stylesheet" href="motion.css?v=20261121review">${page!=='admin'&&floatingWhatsApp?'<link rel="stylesheet" href="whatsapp-float.css?v=20261202hablemos">':''}${page==='review'?'<link rel="stylesheet" href="review-layout.css?v=20261121fill">':''}${page==='privacy'?'<link rel="stylesheet" href="privacy.css?v=20261121review">':''}${page==='team'?'<link rel="stylesheet" href="team-layout.css?v=20261123reviewcopy">':''}
- <script src="form-config.js"></script><script type="module" src="${page==='admin'?'admin.mjs?v=20261124clientblurcontrol':'site.mjs?v=20261202prettyproperties'}"></script>${jsonld?'<script type="application/ld+json">'+JSON.stringify(jsonld).replaceAll('<','\\u003c')+'</script>':''}</head>
+ <script src="form-config.js"></script><script type="module" src="${page==='admin'?'admin.mjs?v=20261202cleanlinks':'site.mjs?v=20261202cleanlinks'}"></script>${jsonld?'<script type="application/ld+json">'+JSON.stringify(jsonld).replaceAll('<','\\u003c')+'</script>':''}</head>
  <body data-page="${page}" data-route-id="${e(params.id||'')}" data-route-slug="${e(params.slug||'')}"><a class="skip" href="#contenido">Saltar al contenido</a>${(['home','team'].includes(page)?pageHeader.replace('class="header"','class="header over-hero"'):pageHeader)}<main id="contenido">${main}</main>${footer}${page==='admin'?'':floatingWhatsApp}<script type="application/json" id="site-data">${JSON.stringify(bundle).replaceAll('<','\\u003c')}</script></body></html>`;
+ html=cleanHTMLLinks(html);
  if(file.endsWith('/index'))html=html.replaceAll('href="#','href="'+file.slice(0,-5)+'#');
  write('dist/'+file+'.html',html);
 }
-const indexedRoutes=routes.filter(([file,page,,params={}])=>!params.legacy&&!['admin','articulo','propiedad'].includes(file)&&!(page==='property'&&!properties.some(p=>p.id===params.id))&&!(page==='article'&&!articleRoutes[params.slug]));
+const indexedRoutes=routes.filter(([file,page,,params={}])=>page!=='admin'&&!params.legacy&&!['admin','articulo','propiedad'].includes(file)&&!(page==='property'&&!properties.some(p=>p.id===params.id))&&!(page==='article'&&!articleRoutes[params.slug]));
 write('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+indexedRoutes.map(([file,page,,params={}])=>{const updated=page==='property'?properties.find(p=>p.id===params.id)?.updated_at:page==='article'?content.posts.find(p=>p.slug===params.slug)?.updated:null;const lastmod=updated&&/^\d{4}-\d{2}-\d{2}/.test(updated)?'<lastmod>'+e(updated.slice(0,10))+'</lastmod>':'';return '<url><loc>'+origin+(file==='index'?'':file.endsWith('/index')?file.slice(0,-5):file+'.html')+'</loc>'+lastmod+'</url>';}).join('')+'</urlset>');
 write('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'sitemap.xml\n');
 console.log('Built '+routes.length+' public and administrative pages, static article/property routes and sitemap.');

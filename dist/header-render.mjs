@@ -1,3 +1,4 @@
+import {cleanPageURL} from './page-links.mjs?v=20261202cleanlinks';
 import {headerConfig,headerDestination,SOCIAL_ICONS} from './header-model.mjs?v=20261118header';
 const e=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 // WhatsApp: original brand silhouette from Simple Icons (CC0).
@@ -12,7 +13,7 @@ const paths={
 };
 export function headerIcon(name){if(!Object.hasOwn(paths,name))return '';return `<svg class="header-network-icon ${['facebook','instagram','tiktok','whatsapp','youtube'].includes(name)?'icon-filled':''} ${name==='whatsapp'?'whatsapp-icon':''}" width="18" height="18" viewBox="0 0 24 24" fill-rule="${name==='instagram'?'evenodd':'nonzero'}" aria-hidden="true"><path d="${paths[name]}"/></svg>`;}
 export function renderHeaderNavigation(content,current=''){
- const h=headerConfig(content),attrs=value=>{const href=headerDestination(value)||'#';return `href="${e(href)}"${href.startsWith('https://')?' target="_blank" rel="noopener noreferrer"':''}${href.split(/[?#]/)[0]===current?' aria-current="page"':''}`;};
+ const h=headerConfig(content),attrs=value=>{const href=cleanPageURL(headerDestination(value)||'#');return `href="${e(href)}"${href.startsWith('https://')?' target="_blank" rel="noopener noreferrer"':''}${href.split(/[?#]/)[0].replace(/^(?:\.\/|\/)/,'').replace(/\/$/,'')===cleanPageURL(current).split(/[?#]/)[0].replace(/^(?:\.\/|\/)/,'').replace(/\/$/,'')?' aria-current="page"':''}`;};
  const link=(item,id,cls='')=>item.visible===false?'':`<a class="header-link ${item.bold?'is-bold':''} ${cls}" data-header-link="${id}" ${attrs(item.href)}>${e(item.label)}</a>`;
  const interest=h.interest.visible===false?'':`<div class="nav-interest"><button class="nav-interest-toggle header-link ${h.interest.bold?'is-bold':''}" type="button" aria-expanded="false" aria-controls="interest-links">${e(h.interest.label)} <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="nav-interest-links" id="interest-links" hidden>${h.interest.items.map((item,i)=>link(item,'interest-'+i)).join('')}</div></div>`;
  const socials=h.socials.filter(s=>s.visible!==false&&Object.hasOwn(SOCIAL_ICONS,s.icon)).map(s=>`<a ${attrs(s.href)} aria-label="${e(s.label)}" data-social-icon="${s.icon}">${headerIcon(s.icon)}</a>`).join('');

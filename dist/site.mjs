@@ -1,21 +1,23 @@
-import {propertyRoutes} from './routes.mjs?v=20261202prettyproperties';
+import {cleanPageURL,normalizePageLinks} from './page-links.mjs?v=20261202cleanlinks';
+import {propertyRoutes} from './routes.mjs?v=20261202cleanlinks';
 import {privacyVersion} from './privacy-policy.mjs?v=20261121review';
 import {clearVisitorPreferences} from './visitor-storage.mjs?v=20261121review';
 import {headerConfig} from './header-model.mjs?v=20261121review';
-import {renderHeaderNavigation} from './header-render.mjs?v=20261121review';
+import {renderHeaderNavigation} from './header-render.mjs?v=20261202cleanlinks';
 import {applyGalleryImage} from './photo-policy.mjs?v=20261128galleryseo';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261202prettyproperties';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261202cleanlinks';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=20261121review';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
 import {initializePropertySlideshow} from './property-slideshow.mjs?v=20261121review';
 import {initializeStoryCarousels} from './story-carousels.mjs?v=20261121review';
 const config=window.CONFORT4_FORMS,main=document.querySelector('main'),page=document.body.dataset.page,params=Object.fromEntries(new URLSearchParams(location.search));
-if(page==='home'&&location.hash==='#contacto'){const destination=new URL('contacto.html',location.href);destination.search=location.search;location.replace(destination.href);}
+if(page==='home'&&location.hash==='#contacto'){const destination=new URL('contacto/',document.baseURI);destination.search=location.search;location.replace(destination.href);}
 params.id=params.id||document.body.dataset.routeId;params.slug=params.slug||document.body.dataset.routeSlug;
+const sourcePage=({home:'index',team:'quienes-somos',catalog:'propiedades',contact:'contacto',review:'resena',resources:'recursos',faq:'preguntas',article:'articulo',property:'propiedad'}[page]||page)+'.html';
 let bundle=JSON.parse(document.querySelector('#site-data').textContent),dirty=false,propertySlideshow=null,propertySlideshowStage=null;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const storage={get(k,f){try{return JSON.parse(localStorage.getItem('confort4-'+k))??f;}catch{return f;}},set(k,v){try{localStorage.setItem('confort4-'+k,JSON.stringify(v));}catch{}}};
@@ -44,7 +46,7 @@ function setMenu(open){
 function syncHeader(content){
  const next=headerConfig(content),key=JSON.stringify(next);if(key===headerKey||!nav)return;
  const open=menu?.getAttribute('aria-expanded')==='true';activeHeader=next;headerKey=key;
- nav.innerHTML=renderHeaderNavigation(next,location.pathname.split('/').pop()||'index.html');bindHeaderInterest();setMenu(open);
+ nav.innerHTML=renderHeaderNavigation(next,location.pathname);bindHeaderInterest();setMenu(open);
 }
 function closeMenu(){setMenu(false);}
 menu?.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
@@ -65,7 +67,8 @@ function blogFilter(){
  const query=$('#blog-search').value.trim(), terms=normalize(query).split(/\s+/).filter(t=>t.length>2&&!['que','como','para','una','los','las','del','por','con'].includes(t));let count=0;
  $$('[data-post]').forEach(card=>{const text=normalize(card.dataset.search||card.textContent);card.hidden=!!query&&!terms.every(term=>text.includes(term));if(!card.hidden)count++;});
  $('#blog-empty').hidden=count>0;
- $('#blog-question-link').href='contacto.html?interes=general&duda='+encodeURIComponent(query)+'#contacto';
+ $('#blog-question-link').href=new URL('contacto/?interes=general&duda='+encodeURIComponent(query)+'#contacto',document.baseURI).href;
+
 }
 function zoneLabel(form){const label=$('[data-zone-label]',form);if(label)label.textContent=['vender','rentar-arrendador'].includes(form.elements.interest.value)?'¿En qué zona se encuentra tu propiedad? · opcional':'¿Cuál es tu zona de interés? · opcional';}
 function setStep(form,n){form.dataset.currentStep=n;$$('[data-step]',form).forEach((s,i)=>{s.hidden=i!==n;$$('input,textarea,select',s).forEach(f=>f.disabled=i!==n);});$$('.wizard-progress li',form).forEach((li,i)=>{if(i===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});if(n===2){const interest=form.elements.interest;$('.project-summary',form).textContent=interest.selectedOptions[0].textContent+(form.elements.zone.value?' · '+form.elements.zone.value:'');}if(n>0)$('[data-step="'+n+'"] legend',form)?.scrollIntoView({block:'nearest',behavior:'auto'});}
@@ -101,6 +104,7 @@ function initReviews(){
  $$('.review-full-dialog').forEach(dialog=>{dialog.setAttribute('data-lenis-prevent','');dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});});
 }
 function init(){
+ normalizePageLinks(document,location.href);
  syncHeader(bundle.content);
  $$('form.site-form').forEach(form=>{if(!form.__privacyContent)form.__privacyContent=structuredClone(bundle.content);});
  const sameGallery=propertySlideshow&&propertySlideshowStage===main.querySelector('.property-photo-stage');
@@ -110,7 +114,7 @@ function init(){
  initReviews();
  $$('.property-gallery-thumbs').forEach(track=>{track.addEventListener('scroll',()=>updateThumbArrows(track),{passive:true});updateThumbArrows(track);});
 
- if(preview){$$('a[href]',main).forEach(a=>{const url=new URL(a.getAttribute('href'),location.href);if(url.origin===location.origin&&url.pathname.endsWith('.html')&&!/\/(admin|privacidad|resena)\.html$/.test(url.pathname)){url.searchParams.set('preview','1');a.href=url.href;}});$$('button[type=submit]',main).forEach(b=>{b.disabled=true;b.textContent='Formulario en vista previa';});}
+ if(preview){$$('a[href]',main).forEach(a=>{const url=new URL(a.getAttribute('href'),document.baseURI);if(url.origin===location.origin&&(url.pathname.endsWith('.html')||url.pathname.endsWith('/'))&&!/\/(admin|privacidad|resena)(?:\.html|\/)$/.test(url.pathname)){url.searchParams.set('preview','1');a.href=url.href;}});$$('button[type=submit]',main).forEach(b=>{b.disabled=true;b.textContent='Formulario en vista previa';});}
  $$('[data-checklist]').forEach(s=>{const saved=storage.get('checklist-'+s.dataset.checklist,[]);$$('[data-check]',s).forEach((c,i)=>c.checked=!!saved[i]);updateChecklist(s,false);});
  $$('form[data-kind=contact]').forEach(form=>{form.noValidate=true;const requested=params.interes;if([...form.elements.interest.options].some(o=>o.value===requested))form.elements.interest.value=requested;preference(form);zoneLabel(form);if(params.duda){form.elements.message.value='Consulta desde el blog: '+params.duda.slice(0,200); }if(form.matches('.project-form'))setStep(form,0);});
  initSelects();
@@ -179,9 +183,9 @@ main.addEventListener('submit',async ev=>{
  // All wizard fields are enabled only after the visible step has been validated.
  $$('[data-step] input,[data-step] textarea,[data-step] select',form).forEach(f=>f.disabled=false);
  const data=new FormData(form),get=n=>String(data.get(n)||'').trim();
- const project={zone:get('zone'),property_type:get('property_type'),budget:get('budget'),timeframe:get('timeframe'),contact_preference:get('contact_preference')||'email',property_id:params.propiedad||'',page:location.pathname.split('/').pop()};
+ const project={zone:get('zone'),property_type:get('property_type'),budget:get('budget'),timeframe:get('timeframe'),contact_preference:get('contact_preference')||'email',property_id:params.propiedad||'',page:sourcePage};
  const summary=[get('interest'),project.zone,project.property_type,project.budget,project.timeframe].filter(Boolean).join(' · ');
- const payload={privacyVersion:await privacyVersion(form.__privacyContent||bundle.content),sourcePage:location.pathname.split('/').pop()||'index.html',kind:form.dataset.kind,name:get('name'),email:get('email'),phone:get('phone'),interest:get('interest'),message:get('message')||(form.dataset.kind==='contact'?'Proyecto inmobiliario: '+summary:''),rating:Number(get('rating')||0),consent:data.get('consent')==='on',publishConsent:data.get('publishConsent')==='on',website:get('website'),...(form.dataset.kind==='contact'?{project}:{})};
+ const payload={privacyVersion:await privacyVersion(form.__privacyContent||bundle.content),sourcePage,kind:form.dataset.kind,name:get('name'),email:get('email'),phone:get('phone'),interest:get('interest'),message:get('message')||(form.dataset.kind==='contact'?'Proyecto inmobiliario: '+summary:''),rating:Number(get('rating')||0),consent:data.get('consent')==='on',publishConsent:data.get('publishConsent')==='on',website:get('website'),...(form.dataset.kind==='contact'?{project}:{})};
  if(form.matches('.project-form'))setStep(form,2);
  const key=JSON.stringify(payload);let request=requests.get(form);if(!request||request.key!==key){request={key,id:crypto.randomUUID()};requests.set(form,request);}
  const status=$('.form-status',form),button=$('button[type=submit]',form),label=button.innerHTML;

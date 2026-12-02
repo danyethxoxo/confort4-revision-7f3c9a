@@ -1,7 +1,8 @@
+import {cleanPageURL} from './page-links.mjs?v=20261202cleanlinks';
 import {editorialContent,homeModuleLabels} from './editorial-model.mjs?v=20261119privacyindex';
 import {openImageCropper} from './image-cropper.mjs?v=20261119privacyindex';
 import {editorialEditor,imageEditor} from './admin-editors.mjs?v=20261124clientblurcontrol';
-import {e,safeURL,safeImage,money,imageOf} from './ui.mjs?v=20261119privacyindex';
+import {e,safeURL,safeImage,money,imageOf} from './ui.mjs?v=20261202cleanlinks';
 import {validateContent,moduleTypes} from './content-validation.mjs?v=20261124clientblurcontrol';
 const config=window.CONFORT4_FORMS,base=config.endpoint.split('/functions/')[0],endpoint=config.endpoint.replace('confort4-forms','confort4-site');
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -85,7 +86,7 @@ $('#admin-panel').addEventListener('click',ev=>{const b=ev.target.closest('butto
   ['addRow','deleteRow',/^services\.\d+\.comparison\.rows$/,['Nuevo tema','','']],
   ['addReading','deleteReading',/^services\.\d+\.sections$/,{title:'Nuevo punto',text:'',visible:true}]
  ]){const path=b.dataset[add]||b.dataset[remove];if(path&&pattern.test(path)){collect();const rows=at(path);if(b.dataset[add]){if(rows.length>=20){status('Puedes agregar hasta 20 elementos en este módulo.',true);return;}rows.push(structuredClone(value));}else rows.splice(Number(b.dataset.index),1);unsaved=true;shell();return;}}
- if(b.id==='preview'){collect();try{validateContent(draft);localStorage.setItem('confort4-preview',JSON.stringify(draft));const route={privacy:'privacidad',team:'quienes-somos',vender:'vender',rentar:'rentar',comprar:'comprar',inventory:'propiedades',reviews:'resena',services:'vender',posts:'blog',checklists:'recursos',faq:'preguntas'}[tab]||'index';window.open(route+'.html?preview=1','_blank','noopener');status('Vista previa abierta. No se ha publicado.');}catch(error){status(error.message,true);}}
+ if(b.id==='preview'){collect();try{validateContent(draft);localStorage.setItem('confort4-preview',JSON.stringify(draft));const route={privacy:'privacidad',team:'quienes-somos',vender:'vender',rentar:'rentar',comprar:'comprar',inventory:'propiedades',reviews:'resena',services:'vender',posts:'blog',checklists:'recursos',faq:'preguntas'}[tab]||'index';window.open(new URL(cleanPageURL(route+'.html?preview=1'),document.baseURI).href,'_blank','noopener');status('Vista previa abierta. No se ha publicado.');}catch(error){status(error.message,true);}}
  if(b.id==='publish')withPending(async()=>{await save();if(!window.confirm('¿Publicar este borrador de Confort4? Los visitantes verán los cambios al recargar.'))return;const result=await api('publish',{revision:state.revision});state.revision=result.revision;const latest=await api('bootstrap');state.versions=latest.versions;$('#revision').textContent='Publicado · versión '+state.revision;status('Publicado. La página pública ya puede leer esta versión.');});
  if(b.dataset.move!==undefined){collect();const id=b.dataset.move,i=draft.home.modules.indexOf(id),direction=Number(b.dataset.dir),j=i+direction;if(i<0||![-1,1].includes(direction)||j<0||j>=draft.home.modules.length)return;[draft.home.modules[i],draft.home.modules[j]]=[draft.home.modules[j],draft.home.modules[i]];unsaved=true;shell();const row=$('[data-home-sort="'+id+'"]');row?.querySelector('[data-dir="'+direction+'"]:not([disabled])')?.focus({preventScroll:true});status('Módulo movido a la posición '+(j+1)+'. Pulsa Publicar para mostrar este orden en el inicio.');return;}
  if(b.dataset.removeModule){collect();draft.home.modules=draft.home.modules.filter(m=>m!==b.dataset.removeModule);unsaved=true;shell();}

@@ -1,3 +1,4 @@
+﻿import {cleanHTMLLinks} from './page-links.mjs?v=20261202cleanlinks';
 import {renderPrivacyNotice} from './privacy-render.mjs?v=20261121review';
 import {privacySummary} from './privacy-policy.mjs?v=20261119kwprivacy';
 import {propertyImageSource} from './property-image-sources.mjs?v=20261121review';
@@ -28,9 +29,9 @@ export function featuredProperties(bundle) {
   </div>
  </section>`;
 }
-import {articleRoutes,propertyRoutes} from './routes.mjs?v=20261202prettyproperties';
+import {articleRoutes,propertyRoutes} from './routes.mjs?v=20261202cleanlinks';
 export const e=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-export function safeURL(value){const s=String(value||'');return /^(https:\/\/|assets\/|[a-z0-9-]+\.html(?:[?#]|$)|#)/i.test(s)?e(s):'#';}
+export function safeURL(value){const s=String(value||'');return /^(https:\/\/|assets\/|[a-z0-9-]+(?:\.html|\/)(?:[?#]|$)|#)/i.test(s)?e(s):'#';}
 export function safeImageSet(value,size='large'){return size==='thumb'?'':e((size==='card'?['mobile','card']:['mobile','card','large']).map(profile=>propertyImageSource(value,profile)+' '+({mobile:960,card:1440,large:2560}[profile])+'w').join(', '));}
 export function imageSizes(size='large'){return size==='card'?'(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw':'100vw';}
 export const safeImage=(value,size='large')=>e(propertyImageSource(value,size));
@@ -41,10 +42,10 @@ export const link=(href,label,cls='text-link')=>`<a class="${cls}" href="${safeU
 export const money=(n,currency='MXN')=>n?new Intl.NumberFormat('es-MX',{style:'currency',currency:['USD','MXN'].includes(currency)?currency:'MXN',maximumFractionDigits:0}).format(n):'Consultar precio';
 export const plain=value=>String(value||'').replace(/<[^>]*>/g,'').trim();
 export function imageOf(property){const first=property.imagenes?.[0];return typeof first==='string'?first:first?.url||'assets/property-placeholder.svg';}
-export const propertyURL=id=>propertyRoutes[id]||'propiedad.html?id='+encodeURIComponent(id);
+export const propertyURL=id=>propertyRoutes[id]||'propiedad/?id='+encodeURIComponent(id);
 const availablePosts=data=>(data.posts||[]).filter(p=>p.published!==false);
-const postURL=slug=>articleRoutes[slug]||'articulo.html?slug='+encodeURIComponent(slug);
-const contactURL=intent=>'contacto.html?interes='+encodeURIComponent(intent)+'#contacto';
+const postURL=slug=>articleRoutes[slug]||'articulo/?slug='+encodeURIComponent(slug);
+const contactURL=intent=>'contacto/?interes='+encodeURIComponent(intent)+'#contacto';
 export function propertyCard(p){return `<article class="property-card" data-property="${e(p.id)}"><div class="property-photo"><a href="${propertyURL(p.id)}"><img src="${safeImage(imageOf(p),'card')}" srcset="${safeImageSet(imageOf(p),'card')}" sizes="${imageSizes('card')}" alt="${e(p.titulo)}" loading="lazy" decoding="async" width="700" height="480"></a><span class="property-operation">${e(p.operacion)}</span><button class="favorite-button" data-favorite="${e(p.id)}" aria-label="Guardar propiedad" aria-pressed="false">${icon('heart')}</button></div><div class="property-copy"><p class="property-location">${e([p.colonia,p.municipio].filter(Boolean).join(' · '))}</p><h3><a href="${propertyURL(p.id)}">${e(p.titulo)}</a></h3><p class="property-price">${e(money(p.precio,p.moneda))} <small>${e(p.moneda||'MXN')}</small></p><ul class="property-facts"><li>${e(p.recamaras??'—')} rec.</li><li>${e(p.banos??'—')} baños</li><li>${e(p.m2_construccion||p.m2_terreno||'—')} m²</li></ul></div></article>`;}
 export function propertyModule(bundle,full=false){if(!full)return featuredProperties(bundle);return `<section class="catalog-section wrap" id="propiedades"><div class="module-heading"><div><h2>${full?'Encuentra tu próximo espacio.':'Espacios con una historia por empezar.'}</h2><p>Selección de Confort4. Consulta la disponibilidad con el equipo.</p></div>${!full?link('propiedades.html','Explorar propiedades'):''}</div><div class="catalog-meta"><span id="catalog-count" role="status">${bundle.properties.length} propiedades</span><span class="catalog-status">Inventario conectado</span></div><div id="property-grid" class="property-grid">${bundle.properties.map(propertyCard).join('')}</div><p class="catalog-disclaimer">Precios en la moneda indicada. La publicación de una propiedad no garantiza su disponibilidad al momento de la consulta.</p></section>`;}
 export function intents(data) {
@@ -145,7 +146,8 @@ function reviewDate(r){
  return `<time datetime="${e(r.date)}">${e(label)}</time>`;
 }
 export function googleReviewModule(data,siteReviews=[]){const g=data.googleReviews,items=combinedReviews(data,siteReviews);if(!items.length)return '';return `<section class="reviews-module google-reviews wrap" aria-labelledby="google-reviews-title"><div class="module-heading"><div><h2 id="google-reviews-title">${e(data.widgets?.reviews?.title||'Nuestras reseñas.')}</h2><p>${e(data.widgets?.reviews?.intro||items.length+' reseñas')}</p></div>${g?.url?`<a class="text-link" href="${safeURL(g.url)}" target="_blank" rel="noopener">Ver perfil en Google ${icon('arrow')}</a>`:''}</div><div class="review-carousel" role="region" aria-label="Nuestras reseñas"><div class="review-grid">${items.map((r,index)=>`<figure data-review-slide ${index>=3?'hidden':''}><div class="review-rating" aria-label="${e(r.rating)} de 5">${Array.from({length:r.rating},()=>icon('star')).join('')}</div><blockquote>${e(r.message)}</blockquote><button type="button" class="text-button review-read" data-review-read>Leer reseña</button><figcaption>${e(r.name)}<span>${r.source==='google'?'Google':'Confort4.com'}${r.excerpt?' · Fragmento':''}</span>${reviewDate(r)}</figcaption></figure>`).join('')}</div><div class="review-controls"><span data-review-count aria-live="polite">1–${Math.min(3,items.length)} / ${items.length}</span><button type="button" data-review-direction="-1" aria-label="Reseña anterior">${icon('arrow')}</button><button type="button" data-review-direction="1" aria-label="Siguiente reseña">${icon('arrow')}</button></div></div><dialog class="review-full-dialog" aria-labelledby="review-full-title"><button type="button" data-review-close aria-label="Cerrar reseña">Cerrar ${icon('plus')}</button><h2 id="review-full-title"></h2><blockquote></blockquote><p data-review-source></p></dialog></section>`;}
-export function renderPage(bundle,page,params={}){
+export function renderPage(...args){return cleanHTMLLinks(renderPageContent(...args));}
+function renderPageContent(bundle,page,params={}){
  bundle={...bundle,content:editorialContent(bundle.content)};
  const d=bundle.content,properties=bundle.properties||[];
  if(page==='privacy')return renderPrivacyNotice(d);
@@ -182,3 +184,4 @@ export function renderPage(bundle,page,params={}){
  if(page==='faq')return `<section class="page-intro wrap"><h1>Una duda menos.<br>Un paso más.</h1></section>${faqModule(d,true)}`;
  return '';
 }
+
