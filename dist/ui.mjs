@@ -28,7 +28,7 @@ export function featuredProperties(bundle) {
   </div>
  </section>`;
 }
-import {articleRoutes,propertyRoutes} from './routes.mjs';
+import {articleRoutes,propertyRoutes} from './routes.mjs?v=20261202prettyproperties';
 export const e=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 export function safeURL(value){const s=String(value||'');return /^(https:\/\/|assets\/|[a-z0-9-]+\.html(?:[?#]|$)|#)/i.test(s)?e(s):'#';}
 export function safeImageSet(value,size='large'){return size==='thumb'?'':e((size==='card'?['mobile','card']:['mobile','card','large']).map(profile=>propertyImageSource(value,profile)+' '+({mobile:960,card:1440,large:2560}[profile])+'w').join(', '));}

@@ -1,6 +1,7 @@
 import fs from 'node:fs';import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'../dist');
-const pages=fs.readdirSync(root).filter(file=>file.endsWith('.html'));
+function htmlPages(dir=root){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?htmlPages(path.join(dir,entry.name)):entry.name.endsWith('.html')?[path.relative(root,path.join(dir,entry.name)).replaceAll('\\','/')]:[]);}
+const pages=htmlPages();
 let references=0;
 for(const file of pages){
  const html=fs.readFileSync(path.join(root,file),'utf8');

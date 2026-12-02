@@ -18,8 +18,8 @@ const pages={
  privacy:['Aviso de privacidad','Consulta cómo Confort4 trata los datos que compartes en sus formularios de contacto y reseñas.'],
  admin:['Acceso del equipo','Panel privado de edición de Confort4.']
 };
-export function pageSEO({page,file,title,content,property,post,origin,indexable}){
- const brand='Confort4 by KW',url=file==='index'?origin:absoluteURL(file+'.html',origin);
+export function pageSEO({page,file,title,content,property,post,origin,indexable,canonicalPath}){
+ const brand='Confort4 by KW',url=canonicalPath?absoluteURL(canonicalPath,origin):file==='index'?origin:absoluteURL(file.endsWith('/index')?file.slice(0,-5):file+'.html',origin);
  let [heading,description]=pages[page]||[title,'Confort4 by KW: bienes raíces en Ciudad de México.'];
  if(post){heading=clean(post.title);description=excerpt(post.excerpt);}
  if(property){heading=excerpt(property.titulo,110);description=excerpt([property.titulo,[property.colonia,property.municipio,property.estado].filter(Boolean).join(', '),'Consulta disponibilidad con Alberto y Renata, Confort4 by KW.'].join('. '));}

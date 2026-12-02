@@ -2,7 +2,7 @@ import {headerConfig} from '../dist/header-model.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {JSDOM} from 'jsdom';
-const base=new URL('../dist/',import.meta.url),pages=fs.readdirSync(base).filter(p=>p.endsWith('.html'));
+const base=new URL('../dist/',import.meta.url),pages=fs.readdirSync(base,{recursive:true}).filter(p=>p.endsWith('.html'));
 const svg=file=>new JSDOM(fs.readFileSync(new URL('assets/'+file,base),'utf8'),{contentType:'image/svg+xml'}).window.document;
 const original=svg('confort4-header-thick-source.svg'),white=svg('confort4-header-white-bold.svg');
 assert.deepEqual([...white.querySelectorAll('path')].map(p=>p.getAttribute('d')),[...original.querySelectorAll('path')].filter(p=>p.getAttribute('fill')!=='#252726').map(p=>p.getAttribute('d')),'Preserve the supplied logo geometry');

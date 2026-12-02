@@ -1,3 +1,4 @@
+import {propertyRoutes} from './routes.mjs?v=20261202prettyproperties';
 import {privacyVersion} from './privacy-policy.mjs?v=20261121review';
 import {clearVisitorPreferences} from './visitor-storage.mjs?v=20261121review';
 import {headerConfig} from './header-model.mjs?v=20261121review';
@@ -6,7 +7,7 @@ import {applyGalleryImage} from './photo-policy.mjs?v=20261128galleryseo';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261202whatsapplinks';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261202prettyproperties';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=20261121review';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
@@ -18,7 +19,7 @@ params.id=params.id||document.body.dataset.routeId;params.slug=params.slug||docu
 let bundle=JSON.parse(document.querySelector('#site-data').textContent),dirty=false,propertySlideshow=null,propertySlideshowStage=null;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const storage={get(k,f){try{return JSON.parse(localStorage.getItem('confort4-'+k))??f;}catch{return f;}},set(k,v){try{localStorage.setItem('confort4-'+k,JSON.stringify(v));}catch{}}};
-main.addEventListener('click',event=>{const link=event.target.closest('a[href]');if(!link)return;const url=new URL(link.href,location.href);if(url.origin!==location.origin)return;const id=url.searchParams.get('id')||url.pathname.match(/inmueble-([a-f0-9-]{36})\.html$/)?.[1];const property=bundle.properties.find(p=>p.id===id);if(property)storage.set('property-preview',property);},true);
+main.addEventListener('click',event=>{const link=event.target.closest('a[href]');if(!link)return;const url=new URL(link.href,location.href);if(url.origin!==location.origin)return;const route=url.pathname.replace(/^\//,'');const id=url.searchParams.get('id')||url.pathname.match(/inmueble-([a-f0-9-]{36})\.html$/)?.[1]||Object.keys(propertyRoutes).find(id=>url.pathname.endsWith('/'+propertyRoutes[id]));const property=bundle.properties.find(p=>p.id===id);if(property)storage.set('property-preview',property);},true);
 let favorites=new Set(storage.get('favorites',[]));
 const menu=$('.menu-toggle'),nav=$('#navigation');
 let interest,interestToggle,interestLinks;
