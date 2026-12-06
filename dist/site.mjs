@@ -8,7 +8,7 @@ import {applyGalleryImage} from './photo-policy.mjs?v=20261128galleryseo';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261205audit';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261205cookies';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=20261121review';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
@@ -37,6 +37,19 @@ function applyCatalogFilter(){
  if(status)status.textContent=count===1?'1 propiedad':count+' propiedades';
 }
 document.addEventListener('click',event=>{
+ const map=event.target.closest('[data-load-map]');
+ if(map){
+  const frame=document.createElement('iframe');
+  frame.className='property-map';
+  frame.title=map.dataset.mapTitle;
+  frame.width='800';
+  frame.height='340';
+  frame.referrerPolicy='no-referrer';
+  frame.setAttribute('data-lenis-prevent','');
+  frame.src=map.dataset.loadMap;
+  map.closest('.map-choice').replaceWith(frame);
+  frame.focus();
+ }
  const filter=event.target.closest('[data-catalog-filter]');
  if(filter){catalogFilter=filter.dataset.catalogFilter;applyCatalogFilter();}
  const link=event.target.closest('a');
