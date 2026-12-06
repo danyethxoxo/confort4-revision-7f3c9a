@@ -713,3 +713,6 @@ body[data-page=contact] .contact-single textarea{flex:1 1 auto;max-height:none}
 
 /* Soften faces only in the client gallery. */
 #nuestros-clientes .client-story[data-blur-faces="true"] .story-photo img { filter: blur(10px); }
+
+.catalog-meta{align-items:center;flex-wrap:wrap}.catalog-actions{display:flex;flex-wrap:wrap;gap:6px}.catalog-actions button{min-height:44px;padding:0 12px;border:1px solid #aaa;background:#fff;color:#222;border-radius:6px}.catalog-actions button[aria-pressed=true]{background:#222;color:#fff;border-color:#222}.catalog-external{padding-bottom:36px}.property-advisor .button+.button{margin-top:10px}.property-card[hidden]{display:none}
+@media(max-width:767px){.whatsapp-float{display:none!important}.contact-direct{min-height:44px}.footer-navigation a{display:inline-flex;align-items:center;min-height:44px}}
