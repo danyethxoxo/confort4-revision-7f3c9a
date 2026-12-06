@@ -8,7 +8,7 @@ import {applyGalleryImage} from './photo-policy.mjs?v=20261128galleryseo';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261202cleanlinks';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261205audit';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=20261121review';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
@@ -23,6 +23,37 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const storage={get(k,f){try{return JSON.parse(localStorage.getItem('confort4-'+k))??f;}catch{return f;}},set(k,v){try{localStorage.setItem('confort4-'+k,JSON.stringify(v));}catch{}}};
 main.addEventListener('click',event=>{const link=event.target.closest('a[href]');if(!link)return;const url=new URL(link.href,location.href);if(url.origin!==location.origin)return;const route=url.pathname.replace(/^\//,'');const id=url.searchParams.get('id')||url.pathname.match(/inmueble-([a-f0-9-]{36})\.html$/)?.[1]||Object.keys(propertyRoutes).find(id=>url.pathname.endsWith('/'+propertyRoutes[id]));const property=bundle.properties.find(p=>p.id===id);if(property)storage.set('property-preview',property);},true);
 let favorites=new Set(storage.get('favorites',[]));
+let catalogFilter='all';
+function applyCatalogFilter(){
+ const grid=document.getElementById('property-grid');
+ if(!grid)return;
+ let count=0;
+ for(const card of grid.querySelectorAll('[data-property]')){
+  card.hidden=!(catalogFilter==='all'||(catalogFilter==='saved'?favorites.has(card.dataset.property):card.dataset.operation===catalogFilter));
+  if(!card.hidden)count++;
+ }
+ for(const button of document.querySelectorAll('[data-catalog-filter]'))button.setAttribute('aria-pressed',String(button.dataset.catalogFilter===catalogFilter));
+ const status=document.getElementById('catalog-count');
+ if(status)status.textContent=count===1?'1 propiedad':count+' propiedades';
+}
+document.addEventListener('click',event=>{
+ const filter=event.target.closest('[data-catalog-filter]');
+ if(filter){catalogFilter=filter.dataset.catalogFilter;applyCatalogFilter();}
+ const link=event.target.closest('a');
+ if(link&&link.hostname==='wa.me')window.dataLayer?.push({event:'whatsapp_click',page_path:location.pathname});
+});
+const whatsappMessages={vender:'Quiero vender una propiedad.',comprar:'Estoy buscando comprar una propiedad.',rentar:'Me interesa una renta.',catalog:'Estoy viendo el catálogo de propiedades.'};
+function addWhatsAppContext(){
+ for(const link of document.querySelectorAll('a[href^="https://wa.me/"]')){
+  const url=new URL(link.href);
+  if(!url.searchParams.has('text')){
+   url.searchParams.set('text','Hola, vi el sitio de Confort4. '+(whatsappMessages[document.body.dataset.page]||'Me gustaría platicar sobre un proyecto inmobiliario.'));
+   link.href=url.href;
+  }
+ }
+}
+addWhatsAppContext();
+new window.MutationObserver(()=>{applyCatalogFilter();addWhatsAppContext();}).observe(document.querySelector('main'),{childList:true});
 const menu=$('.menu-toggle'),nav=$('#navigation');
 let interest,interestToggle,interestLinks;
 let activeHeader=headerConfig(bundle.content),headerKey=JSON.stringify(activeHeader);
@@ -46,7 +77,7 @@ function setMenu(open){
 function syncHeader(content){
  const next=headerConfig(content),key=JSON.stringify(next);if(key===headerKey||!nav)return;
  const open=menu?.getAttribute('aria-expanded')==='true';activeHeader=next;headerKey=key;
- nav.innerHTML=renderHeaderNavigation(next,location.pathname);bindHeaderInterest();setMenu(open);
+ nav.innerHTML=renderHeaderNavigation(next,location.pathname);addWhatsAppContext();bindHeaderInterest();setMenu(open);
 }
 function closeMenu(){setMenu(false);}
 menu?.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
@@ -163,7 +194,7 @@ main.addEventListener('click',ev=>{
  if(target.matches('[data-review-read]')){const figure=target.closest('figure'),dialog=target.closest('.google-reviews').querySelector('.review-full-dialog');$('h2',dialog).textContent=$('figcaption',figure).firstChild.textContent;$('blockquote',dialog).textContent=$('blockquote',figure).textContent;$('[data-review-source]',dialog).textContent=$('figcaption span',figure).textContent+($('time',figure)?' ? '+$('time',figure).textContent:'');dialog.showModal();}
  if(target.matches('[data-review-close]'))target.closest('dialog').close();
  if(target.matches('[data-thumbs-direction]')){const track=$('.property-gallery-thumbs',target.closest('.property-thumbnail-carousel'));track.scrollBy({left:Number(target.dataset.thumbsDirection)*track.clientWidth*.85,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
- if(target.matches('[data-favorite]')){const id=target.dataset.favorite;favorites.has(id)?favorites.delete(id):favorites.add(id);storage.set('favorites',[...favorites]);markFavorites();}
+ if(target.matches('[data-favorite]')){const id=target.dataset.favorite;favorites.has(id)?favorites.delete(id):favorites.add(id);storage.set('favorites',[...favorites]);markFavorites();applyCatalogFilter();}
  if(target.matches('[data-gallery]'))chooseGallery($$('[data-gallery]').indexOf(target));
  if(target.matches('[data-gallery-open]')){propertySlideshow?.setViewer(true);$('.property-viewer')?.showModal();}
  if(target.matches('[data-gallery-close]'))$('.property-viewer')?.close();
@@ -190,7 +221,7 @@ main.addEventListener('submit',async ev=>{
  const key=JSON.stringify(payload);let request=requests.get(form);if(!request||request.key!==key){request={key,id:crypto.randomUUID()};requests.set(form,request);}
  const status=$('.form-status',form),button=$('button[type=submit]',form),label=button.innerHTML;
  button.disabled=true;button.textContent='Enviando…';form.setAttribute('aria-busy','true');status.textContent='Enviando tu proyecto…';status.classList.remove('is-error');
- try{const res=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+config.anonKey},body:JSON.stringify({...payload,requestId:request.id}),signal:AbortSignal.timeout(20000)});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error||'No pudimos confirmar el envío.');status.textContent=result.message;form.classList.add('is-complete');$$('input,select,textarea,button',form).forEach(el=>el.disabled=true);button.textContent='Recibido';status.focus();}
+ try{const res=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+config.anonKey},body:JSON.stringify({...payload,requestId:request.id}),signal:AbortSignal.timeout(20000)});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error||'No pudimos confirmar el envío.');if(form.dataset.kind==='contact')window.dataLayer?.push({event:'generate_lead',page_path:location.pathname});status.textContent=result.message;form.classList.add('is-complete');$$('input,select,textarea,button',form).forEach(el=>el.disabled=true);button.textContent='Recibido';status.focus();}
  catch(error){status.textContent=error.name==='TimeoutError'?'La conexión tardó demasiado. Intenta de nuevo; evitaremos duplicar el envío.':error.message||'No se pudo enviar. Usa WhatsApp o intenta otra vez.';status.classList.add('is-error');button.disabled=false;button.innerHTML=label;status.focus();}
  finally{form.removeAttribute('aria-busy');}
 });
