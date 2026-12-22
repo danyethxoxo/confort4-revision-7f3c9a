@@ -8,7 +8,7 @@ import {applyGalleryImage} from './photo-policy.mjs?v=20261128galleryseo';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261205cookies';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=20261222audit';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=20261121review';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
@@ -53,7 +53,9 @@ document.addEventListener('click',event=>{
  const filter=event.target.closest('[data-catalog-filter]');
  if(filter){catalogFilter=filter.dataset.catalogFilter;applyCatalogFilter();}
  const link=event.target.closest('a');
- if(link&&link.hostname==='wa.me')window.dataLayer?.push({event:'whatsapp_click',page_path:location.pathname});
+ if(link?.hostname==='wa.me')window.confort4Track?.('whatsapp_click');
+ if(link?.hostname==='confort4.kw.com')window.confort4Track?.('outbound_kw');
+ if(link?.protocol==='tel:')window.confort4Track?.('phone_click');
 });
 const whatsappMessages={vender:'Quiero vender una propiedad.',comprar:'Estoy buscando comprar una propiedad.',rentar:'Me interesa una renta.',catalog:'Estoy viendo el catálogo de propiedades.'};
 function addWhatsAppContext(){
@@ -234,7 +236,7 @@ main.addEventListener('submit',async ev=>{
  const key=JSON.stringify(payload);let request=requests.get(form);if(!request||request.key!==key){request={key,id:crypto.randomUUID()};requests.set(form,request);}
  const status=$('.form-status',form),button=$('button[type=submit]',form),label=button.innerHTML;
  button.disabled=true;button.textContent='Enviando…';form.setAttribute('aria-busy','true');status.textContent='Enviando tu proyecto…';status.classList.remove('is-error');
- try{const res=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+config.anonKey},body:JSON.stringify({...payload,requestId:request.id}),signal:AbortSignal.timeout(20000)});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error||'No pudimos confirmar el envío.');if(form.dataset.kind==='contact')window.dataLayer?.push({event:'generate_lead',page_path:location.pathname});status.textContent=result.message;form.classList.add('is-complete');$$('input,select,textarea,button',form).forEach(el=>el.disabled=true);button.textContent='Recibido';status.focus();}
+ try{const res=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+config.anonKey},body:JSON.stringify({...payload,requestId:request.id}),signal:AbortSignal.timeout(20000)});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error||'No pudimos confirmar el envío.');if(form.dataset.kind==='contact')window.confort4Track?.('generate_lead');status.textContent=result.message;form.classList.add('is-complete');$$('input,select,textarea,button',form).forEach(el=>el.disabled=true);button.textContent='Recibido';status.focus();}
  catch(error){status.textContent=error.name==='TimeoutError'?'La conexión tardó demasiado. Intenta de nuevo; evitaremos duplicar el envío.':error.message||'No se pudo enviar. Usa WhatsApp o intenta otra vez.';status.classList.add('is-error');button.disabled=false;button.innerHTML=label;status.focus();}
  finally{form.removeAttribute('aria-busy');}
 });

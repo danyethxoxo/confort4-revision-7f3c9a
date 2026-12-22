@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: '24'
       - name: Generar y verificar páginas y formularios
+        env:
+          CONFORT4_GA_ID: ${{ vars.CONFORT4_GA_ID }}
         run: |
           npm ci --no-audit --no-fund
           node scripts/build-pages.mjs
