@@ -1,6 +1,8 @@
 const controls = document.querySelector('[data-analytics-id]');
 const id = controls?.dataset.analyticsId;
 const key = 'confort4-analytics-choice';
+const campaignKey = 'confort4-analytics-campaign';
+const campaignFields = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
 let active = false;
 
 function start() {
@@ -15,9 +17,12 @@ function start() {
   tag('config', id, {allow_google_signals:false, allow_ad_personalization_signals:false, send_page_view:false});
   const url = new URL(location.pathname, location.origin);
   const query = new URLSearchParams(location.search);
-  for (const field of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
+  for (const field of campaignFields) {
     const value = query.get(field);
     if (value && /^[a-z0-9 _.-]{1,100}$/i.test(value)) url.searchParams.set(field, value);
+  }
+  if(url.search) {
+    try { sessionStorage.setItem(campaignKey, JSON.stringify(Object.fromEntries(url.searchParams))); } catch {}
   }
   tag('set', {page_location:url.href, page_referrer:document.referrer.split(/[?#]/)[0]});
   tag('event','page_view');
@@ -43,6 +48,7 @@ if (id && !new URLSearchParams(location.search).has('preview')) {
     else {
       window[`ga-disable-${id}`] = true;
       delete window.confort4Track;
+      try { sessionStorage.removeItem(campaignKey); } catch {}
       for (const cookie of document.cookie.split(';')) {
         const name = cookie.split('=')[0].trim();
         if (name === '_ga' || name === `_ga_${id.slice(2)}`) {

@@ -36,6 +36,11 @@ export function validate(body:Record<string,unknown>,expectedVersion=PRIVACY_VER
  if(kind==='review'&&(!Number.isInteger(rating)||rating<1||rating>5))throw new Error('Selecciona una calificación de 1 a 5.');
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(body.requestId)))throw new Error('Recarga la página e intenta de nuevo.');
  const project={contact_preference:preference,zone:text(rawProject.zone,120),property_type:text(rawProject.property_type,60),budget:text(rawProject.budget,80),timeframe:text(rawProject.timeframe,80),property_id:/^[0-9a-f-]{36}$/i.test(String(rawProject.property_id))?String(rawProject.property_id):'',page:['index.html','propiedades.html'].includes(String(rawProject.page))?String(rawProject.page):'index.html'};
+ const campaign=Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].flatMap(field=>{
+  const value=rawProject[field];
+  return typeof value==='string'&&/^[a-z0-9 _.-]{1,100}$/i.test(value)?[[field,value]]:[];
+ }));
+ Object.assign(project,campaign);
  const sourcePage=typeof body.sourcePage==='string'&&/^(?:[a-z0-9-]+)\.html$/.test(body.sourcePage)&&body.sourcePage.length<100?body.sourcePage:kind==='review'?'resena.html':'contacto.html';
  return {kind,requestId:String(body.requestId),payload:{name,email,phone,interest,message,privacy:{noticeVersion:expectedVersion,processingConsent:true,sourcePage},...(kind==='review'?{rating,publishConsent:body.publishConsent===true}:Object.keys(rawProject).length?{project}:{}),consent:true,consentVersion:expectedVersion,source:sourcePage}};
 }
