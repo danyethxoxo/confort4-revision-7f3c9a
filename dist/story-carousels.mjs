@@ -19,6 +19,12 @@ export function initializeStoryCarousels(root) {
     function addCopies(){cards.forEach(card => {
       const clone = card.cloneNode(true);
       clone.dataset.storyClone = 'true';clone.setAttribute('aria-hidden','true');clone.inert = true;
+      clone.querySelectorAll('h2,h3').forEach(heading=>{
+        const label=document.createElement('div');
+        label.className='story-clone-title';
+        label.textContent=heading.textContent;
+        heading.replaceWith(label);
+      });
       clone.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
       clone.querySelectorAll('[data-motion-image]').forEach(element => element.removeAttribute('data-motion-image'));
       clone.querySelectorAll('.motion-image-settle,.motion-image-parallax').forEach(element => {element.style.clipPath='';element.style.transform='';});

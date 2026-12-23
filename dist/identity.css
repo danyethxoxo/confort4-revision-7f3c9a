@@ -727,3 +727,6 @@ body[data-page=contact] .contact-single textarea{flex:1 1 auto;max-height:none}
 @media(max-width:767px){.hero-content{position:relative;isolation:isolate}.hero-content::before{content:"";position:absolute;inset:-16px -12px -10px;z-index:-1;background:linear-gradient(180deg,#0002,#0009);border-radius:12px;pointer-events:none}.story-controls button,.review-controls button{min-width:44px;min-height:44px}}
 
 .direct-phone-links{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:14px}.direct-phone-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}.direct-phone-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+.story-clone-title{font-size:inherit;font-weight:600;line-height:1.2}.header-link[aria-current=page]{font-weight:700}
+@media(max-width:767px){.footer-bottom a,.story-controls button,.review-controls button,.thumbnail-arrow{min-height:44px}.footer-bottom a{display:inline-flex;align-items:center}}
