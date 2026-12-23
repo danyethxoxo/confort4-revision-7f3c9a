@@ -730,3 +730,14 @@ body[data-page=contact] .contact-single textarea{flex:1 1 auto;max-height:none}
 
 .story-clone-title{font-size:inherit;font-weight:600;line-height:1.2}.header-link[aria-current=page]{font-weight:700}
 @media(max-width:767px){.footer-bottom a,.story-controls button,.review-controls button,.thumbnail-arrow{min-height:44px}.footer-bottom a{display:inline-flex;align-items:center}}
+
+.footer .analytics-controls { padding: 0; }
+.footer .analytics-controls > [data-analytics-choice="settings"] {
+ display: inline-flex; align-items: center; padding: 0; border: 0; min-height: 44px;
+ background: transparent; color: inherit; font: inherit; text-align: left;
+}
+.footer .analytics-controls > button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer .team-contact-links.compact > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.footer .team-contact-links.compact > div > span { margin: 0; font-weight: 650; }
+.footer .team-contact-links.compact a[href^="tel:"] { display: block; font-variant-numeric: tabular-nums; }
+.footer .team-contact-links.compact .contact-direct { min-height: 44px; padding: 8px 12px; white-space: nowrap; }
