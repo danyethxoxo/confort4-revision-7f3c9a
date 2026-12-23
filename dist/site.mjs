@@ -8,7 +8,7 @@ import {applyGalleryImage} from './photo-policy.mjs?v=20261128galleryseo';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=auditremaining1';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=campaign1';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=20261121review';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
@@ -217,6 +217,14 @@ main.addEventListener('submit',async ev=>{
  $$('[data-step] input,[data-step] textarea,[data-step] select',form).forEach(f=>f.disabled=false);
  const data=new FormData(form),get=n=>String(data.get(n)||'').trim();
  const project={zone:get('zone'),property_type:get('property_type'),budget:get('budget'),timeframe:get('timeframe'),contact_preference:get('contact_preference')||'email',property_id:params.propiedad||'',page:sourcePage};
+ if(form.dataset.kind==='contact'&&window.confort4Track){
+  try {
+   const campaign=JSON.parse(sessionStorage.getItem('confort4-analytics-campaign')||'{}');
+   for(const field of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']){
+    if(typeof campaign?.[field]==='string'&&/^[a-z0-9 _.-]{1,100}$/i.test(campaign[field]))project[field]=campaign[field];
+   }
+  } catch {}
+ }
  const summary=[get('interest'),project.zone,project.property_type,project.budget,project.timeframe].filter(Boolean).join(' · ');
  const payload={privacyVersion:await privacyVersion(form.__privacyContent||bundle.content),sourcePage,kind:form.dataset.kind,name:get('name'),email:get('email'),phone:get('phone'),interest:get('interest'),message:get('message')||(form.dataset.kind==='contact'?'Proyecto inmobiliario: '+summary:''),rating:Number(get('rating')||0),consent:data.get('consent')==='on',publishConsent:data.get('publishConsent')==='on',website:get('website'),...(form.dataset.kind==='contact'?{project}:{})};
  if(form.matches('.project-form'))setStep(form,2);
