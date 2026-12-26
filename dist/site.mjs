@@ -8,14 +8,14 @@ import {applyGalleryImage} from './photo-policy.mjs?v=20261128galleryseo';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=campaign1';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=audit78';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=20261121review';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
 import {initializePropertySlideshow} from './property-slideshow.mjs?v=20261121review';
 import {initializeStoryCarousels} from './story-carousels.mjs?v=auditremaining1';
 const config=window.CONFORT4_FORMS,main=document.querySelector('main'),page=document.body.dataset.page,params=Object.fromEntries(new URLSearchParams(location.search));
-if(page==='home'&&location.hash==='#contacto'){const destination=new URL('contacto/',document.baseURI);destination.search=location.search;location.replace(destination.href);}
+
 params.id=params.id||document.body.dataset.routeId;params.slug=params.slug||document.body.dataset.routeSlug;
 const sourcePage=({home:'index',team:'quienes-somos',catalog:'propiedades',contact:'contacto',review:'resena',resources:'recursos',faq:'preguntas',article:'articulo',property:'propiedad'}[page]||page)+'.html';
 let bundle=JSON.parse(document.querySelector('#site-data').textContent),dirty=false,propertySlideshow=null,propertySlideshowStage=null;
@@ -40,11 +40,21 @@ document.addEventListener('click',event=>{
  const filter=event.target.closest('[data-catalog-filter]');
  if(filter){catalogFilter=filter.dataset.catalogFilter;applyCatalogFilter();}
  const link=event.target.closest('a');
- if(link?.hostname==='wa.me')window.confort4Track?.('whatsapp_click');
- if(link?.hostname==='confort4.kw.com')window.confort4Track?.('outbound_kw');
- if(link?.protocol==='tel:')window.confort4Track?.('phone_click');
+ if(!link||!window.confort4Track)return;
+ if(link.hostname==='confort4.kw.com'){window.confort4Track('outbound_kw');return;}
+ const phone=link.protocol==='tel:';
+ if(!phone&&link.hostname!=='wa.me')return;
+ const number=link.pathname.replace(/\D/g,'');
+ const agent=({'525527477538':'alberto','525576719555':'renata'})[number]||'equipo';
+ const section=link.closest('header')?'header':link.closest('footer')?'footer':link.closest('.whatsapp-float')?'float':link.closest('.hero')?'hero':link.closest('.contact-form-section')?'form':page;
+ window.confort4Track(phone?'phone_click':'whatsapp_click',{wa_agent:agent,wa_section:section,property_id:trackedProperty()});
 });
+function trackedProperty(){
+ const id=page==='property'?params.id:params.propiedad;
+ return bundle.properties?.some(p=>p.id===id)?id:'';
+}
 const whatsappMessages={vender:'Quiero vender una propiedad.',comprar:'Estoy buscando comprar una propiedad.',rentar:'Me interesa una renta.',catalog:'Estoy viendo el catálogo de propiedades.'};
+whatsappMessages.thanks='Ya envié mi solicitud y quisiera continuar la conversación.';
 function addWhatsAppContext(){
  for(const link of document.querySelectorAll('a[href^="https://wa.me/"]')){
   const url=new URL(link.href);
@@ -106,7 +116,18 @@ function blogFilter(){
 function zoneLabel(form){const label=$('[data-zone-label]',form);if(label)label.textContent=['vender','rentar-arrendador'].includes(form.elements.interest.value)?'¿En qué zona se encuentra tu propiedad? · opcional':'¿Cuál es tu zona de interés? · opcional';}
 function setStep(form,n){form.dataset.currentStep=n;$$('[data-step]',form).forEach((s,i)=>{s.hidden=i!==n;$$('input,textarea,select',s).forEach(f=>f.disabled=i!==n);});$$('.wizard-progress li',form).forEach((li,i)=>{if(i===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});if(n===2){const interest=form.elements.interest;$('.project-summary',form).textContent=interest.selectedOptions[0].textContent+(form.elements.zone.value?' · '+form.elements.zone.value:'');}if(n>0)$('[data-step="'+n+'"] legend',form)?.scrollIntoView({block:'nearest',behavior:'auto'});}
 function validateStep(form){let valid=true;$$('[data-step]:not([hidden]) input,[data-step]:not([hidden]) select,[data-step]:not([hidden]) textarea',form).forEach(f=>{const error=$('[data-error-for="'+f.name+'"]',form);if(error)error.textContent=f.validity.valid?'':f.validationMessage;f.setAttribute('aria-invalid',String(!f.validity.valid));if(!f.validity.valid&&valid){f.reportValidity();valid=false;}});return valid;}
-function preference(form){const email=form.elements.email,phone=form.elements.phone,phonePreferred=!!form.elements.contact_preference && form.elements.contact_preference.value!=='email';email.required=!phonePreferred;phone.required=phonePreferred;if(phonePreferred)phone.pattern='[+0-9 () .\\-]{7,30}';else phone.removeAttribute('pattern');}
+function preference(form){
+ const {email,phone,contact_preference}=form.elements;
+ email.required=!contact_preference||contact_preference.value==='email';
+ phone.required=true;
+}
+function normalizePhone(input){
+ const digits=input.value.trim().replace(/^\+52/,'').replace(/[\s()\-]/g,'');
+ if(/^\d{10}$/.test(digits))input.value=digits;
+}
+main.addEventListener('focusout',event=>{
+ if(event.target.matches('form[data-kind="contact"] input[name="phone"]'))normalizePhone(event.target);
+});
 function initSelects(){
  $$('.site-form select').forEach((select,index)=>{
   if(select.dataset.styled)return;select.dataset.styled='true';
@@ -212,6 +233,7 @@ main.addEventListener('submit',async ev=>{
  const form=ev.target;if(!form.matches('form.site-form'))return;ev.preventDefault();if(preview||form.getAttribute('aria-busy')==='true')return;
  if(form.matches('.project-form')&&Number(form.dataset.currentStep)!==2){if(validateStep(form))setStep(form,Number(form.dataset.currentStep)+1);return;}
  if(form.matches('.project-form')&&!validateStep(form))return;
+ if(form.dataset.kind==='contact')normalizePhone(form.elements.phone);
  if(!form.matches('.project-form')&&!form.reportValidity())return;
  // All wizard fields are enabled only after the visible step has been validated.
  $$('[data-step] input,[data-step] textarea,[data-step] select',form).forEach(f=>f.disabled=false);
@@ -233,7 +255,7 @@ main.addEventListener('submit',async ev=>{
  const fallback=form.querySelector('[data-contact-fallback]');
  if(fallback)fallback.hidden=true;
  button.disabled=true;button.textContent='Enviando…';form.setAttribute('aria-busy','true');status.textContent='Enviando tu proyecto…';status.classList.remove('is-error');
- try{const res=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+config.anonKey},body:JSON.stringify({...payload,requestId:request.id}),signal:AbortSignal.timeout(20000)});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error||'No pudimos confirmar el envío.');if(form.dataset.kind==='contact')window.confort4Track?.('generate_lead');status.textContent=form.dataset.kind==='contact'?'Recibimos tu solicitud. El equipo de Confort4 revisará tu mensaje y se pondrá en contacto contigo.':result.message;form.classList.add('is-complete');$$('input,select,textarea,button',form).forEach(el=>el.disabled=true);button.textContent='Recibido';status.focus();}
+ try{const res=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+config.anonKey},body:JSON.stringify({...payload,requestId:request.id}),signal:AbortSignal.timeout(20000)});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error||'No pudimos confirmar el envío.');if(form.dataset.kind==='contact')window.confort4Track?.('generate_lead',{form_kind:'contact',source_page:sourcePage,interest:['comprar','vender','rentar-arrendador','rentar-inquilino','general'].includes(payload.interest)?payload.interest:'',property_id:trackedProperty()});status.textContent=form.dataset.kind==='contact'?'Recibimos tu solicitud. El equipo de Confort4 revisará tu mensaje y se pondrá en contacto contigo.':result.message;form.classList.add('is-complete');$$('input,select,textarea,button',form).forEach(el=>el.disabled=true);button.textContent='Recibido';status.focus();if(payload.kind==='contact')window.setTimeout(()=>window.location.assign(new URL('gracias/',document.baseURI).href),450);}
  catch(error){status.textContent=error.name==='TimeoutError'?'La conexión tardó demasiado. Intenta de nuevo; evitaremos duplicar el envío.':error.message||'No se pudo enviar. Usa WhatsApp o intenta otra vez.';if(fallback)fallback.hidden=false;status.classList.add('is-error');button.disabled=false;button.innerHTML=label;status.focus();}
  finally{form.removeAttribute('aria-busy');}
 });

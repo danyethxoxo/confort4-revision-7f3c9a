@@ -1,3 +1,4 @@
+import {publicHistory} from './public-history.mjs';
 import {validateContent} from './content-validation.mjs';
 import {ensurePropertyMedia} from './property-media.mjs';
 import {corsOrigin} from './site-origins.mjs';
@@ -35,7 +36,10 @@ export async function handle(req:Request){
    if(!result.ok||!data?.user?.id||!await rpc('confort4_actor_role',{p_user:data.user.id}))return response({error:'No pudimos validar tu acceso. Revisa los datos e intenta de nuevo.'},401);
    return response({...data,editor_username:username});
   }
-  if(body.action==='public')return response(await rpc('confort4_public_site'));
+  if(body.action==='public'){
+   const site=await rpc('confort4_public_site');
+   return response({...site,content:publicHistory(site.content)});
+  }
   const auth=await fetch(base+'/auth/v1/user',{headers:{apikey:key,Authorization:req.headers.get('authorization')||''},signal:AbortSignal.timeout(10000)});
   if(!auth.ok)return response({error:'Inicia sesión para continuar.'},401);
   const user=await auth.json();if(!user.id)return response({error:'Inicia sesión para continuar.'},401);

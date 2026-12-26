@@ -1,4 +1,4 @@
-﻿const pages=new Set(['index','quienes-somos','vender','comprar','rentar','propiedades','propiedad','blog','articulo','recursos','preguntas','contacto','resena','privacidad','admin']);
+﻿const pages=new Set(['index','quienes-somos','vender','comprar','rentar','propiedades','propiedad','blog','articulo','recursos','preguntas','contacto','resena','gracias','privacidad','admin']);
 export function cleanPageURL(value){
  const input=String(value||'');
  const absolute=input.match(/^(https:\/\/confort4\.mx)(\/[^?#]*)([?#].*)?$/i);

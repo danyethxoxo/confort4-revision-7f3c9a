@@ -13,11 +13,11 @@ d.processTitle='Estrategia editable';d.process[0].image='https://iloetojomzqtadk
 d.metrics.items[0]={label:'Cifra manual',source:'manual',value:123};d.metrics.title='Cifras nuevas';
 d.living.title='Una frase nueva';d.faqConfig.title='Dudas de clientes';
 d.home.modules=['clients','reviews','properties','process','metrics','living','faq','transactions'];
-d.home.hiddenModules=['properties'];d.transactions.visible=false;
+d.clients.items.forEach(item=>item.blurFaces=false);d.home.hiddenModules=['properties'];d.transactions.visible=false;
 const html=renderPage({content:d,properties,reviews:[]},'home');const dom=new JSDOM(html).window.document;
 assert.equal(dom.querySelector('.hero-aside a').textContent.trim(),'Mi botón');assert.equal(dom.querySelector('.hero-aside a').href,'https://example.com/proyecto');
 assert.equal(dom.querySelector('.featured-section'),null);assert(dom.querySelector('#google-reviews-title').textContent.includes('Experiencias reales'));
-assert(html.indexOf('id="nuestros-clientes"')<html.indexOf('id="google-reviews-title"'));
+assert(html.includes('id="nuestros-clientes"'));assert(html.indexOf('id="nuestros-clientes"')<html.indexOf('id="google-reviews-title"'));
 assert.equal(dom.querySelector('.narrative-process img').src,safeImage(d.process[0].image).replaceAll('&amp;','&'));assert(html.includes('data-count-target="123"'));assert(html.includes('Una frase nueva'));assert(html.includes('Dudas de clientes'));
 assert.equal(dom.querySelector('#operaciones-cerradas'),null);
 const bad=structuredClone(d);bad.home.buttonHref='javascript:alert(1)';assert.throws(()=>validateContent(bad));

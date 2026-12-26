@@ -741,3 +741,31 @@ body[data-page=contact] .contact-single textarea{flex:1 1 auto;max-height:none}
 .footer .team-contact-links.compact > div > span { margin: 0; font-weight: 650; }
 .footer .team-contact-links.compact a[href^="tel:"] { display: block; font-variant-numeric: tabular-nums; }
 .footer .team-contact-links.compact .contact-direct { min-height: 44px; padding: 8px 12px; white-space: nowrap; }
+
+.project-received {padding-block:clamp(140px,17vh,240px);min-height:75vh}
+.project-received h1 {font-size:clamp(40px,6vw,92px);max-width:16ch;line-height:1.04;letter-spacing:-.04em}
+.project-received p {max-width:48ch;margin:24px 0 32px;font-size:20px}
+.contact-form-intro>.button {margin-top:24px}
+.team-awards strong {font-size:clamp(20px,2.1vw,34px);line-height:1.15;font-weight:500}
+.team-awards a {color:inherit;text-decoration:underline;text-underline-offset:5px}
+@media(min-width:960px){.featured-section .property-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
+@media(max-width:767px){
+ .hero .hero-frame::after {background:linear-gradient(#14141440,transparent 22%,#0009 75%,#000b)}
+ .hero .audit-contact-actions {margin-top:18px}
+ .hero .audit-contact-actions .button {width:100%;margin:0;justify-content:center}
+ .footer a[href^="tel:"],.footer a.contact-direct,.footer nav a,.team-contact-links a[href^="tel:"] {display:inline-flex;align-items:center;min-height:44px}
+}
+
+@media(max-width:767px){
+ .hero.wrap .hero-content {padding-bottom:calc(90px + env(safe-area-inset-bottom));min-height:740px;gap:24px}
+ .hero.wrap .hero-content::before {display:none}
+ .footer .footer-main {min-width:0;overflow-wrap:anywhere}
+ .footer .footer-main>* {min-width:0}
+}
+@media(max-width:359px){.footer .footer-main .footer-wordmark{font-size:36px}}
+@media(min-width:1024px){
+ body[data-page=home] .narrative-process .process-stages {grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+ body[data-page=home] .narrative-process .process-stage {display:flex;flex-direction:column;align-items:stretch;gap:24px;justify-content:flex-start}
+ body[data-page=home] .narrative-process .process-stage figure {order:0;height:clamp(220px,21vw,360px)}
+ body[data-page=home] .narrative-process .process-stage h3 {font-size:clamp(26px,2.3vw,38px);margin-top:12px}
+}
