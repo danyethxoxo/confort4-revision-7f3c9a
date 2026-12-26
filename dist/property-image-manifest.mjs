@@ -977,5 +977,11 @@ export const sources={
     "mobile": "assets/property-sdr/5ecb7dc6c5f8030891b7-sdr3-mobile.webp",
     "card": "assets/property-sdr/5ecb7dc6c5f8030891b7-sdr3-card.webp",
     "large": "assets/property-sdr/5ecb7dc6c5f8030891b7-sdr3.webp"
+  },
+  "https://wtactxmqpldgilwscbci.supabase.co/storage/v1/object/public/confort4-media/fe56a6c8-d349-44fd-a217-7aa781dde8eb.webp": {
+    "thumb": "assets/property-sdr/dd6632462acf2a7a21fa-sdr3-thumb.webp",
+    "mobile": "assets/property-sdr/dd6632462acf2a7a21fa-sdr3-mobile.webp",
+    "card": "assets/property-sdr/dd6632462acf2a7a21fa-sdr3-card.webp",
+    "large": "assets/property-sdr/dd6632462acf2a7a21fa-sdr3.webp"
   }
 };

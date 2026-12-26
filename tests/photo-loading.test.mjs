@@ -16,4 +16,14 @@ for(const property of properties){
  assert(!hero.getAttribute('src').includes('/functions/v1/'));
  for(const thumbnail of doc.querySelectorAll('[data-gallery] img'))assert.equal(thumbnail.getAttribute('loading'),'lazy');
 }
+const teamDoc=new JSDOM(fs.readFileSync(new URL('../dist/quienes-somos/index.html',import.meta.url),'utf8')).window.document;
+const teamHero=teamDoc.querySelector('.team-hero-media img');
+const teamPreload=teamDoc.querySelector('link[rel="preload"][as="image"]');
+if(teamHero){
+ assert.equal(teamPreload?.getAttribute('href'),teamHero.getAttribute('src'));
+ assert.equal(teamPreload?.getAttribute('imagesrcset'),teamHero.getAttribute('srcset'));
+ assert.equal(teamPreload?.getAttribute('imagesizes'),teamHero.getAttribute('sizes'));
+ const cover=JSON.parse(teamDoc.querySelector('#site-data').textContent).content.team.cover;
+ if(sources[cover])assert.equal(teamHero.getAttribute('src'),sources[cover].large);
+}else assert.equal(teamPreload,null);
 console.log('PASS: prepared inventory photos, matching responsive hero preload, high cover priority and lazy thumbnails.');
