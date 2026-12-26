@@ -8,7 +8,7 @@ import {applyGalleryImage} from './photo-policy.mjs?v=c4db1';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=c4db1';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=teamcover2';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=c4db1';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
@@ -259,12 +259,8 @@ main.addEventListener('submit',async ev=>{
  catch(error){status.textContent=error.name==='TimeoutError'?'La conexión tardó demasiado. Intenta de nuevo; evitaremos duplicar el envío.':error.message||'No se pudo enviar. Usa WhatsApp o intenta otra vez.';if(fallback)fallback.hidden=false;status.classList.add('is-error');button.disabled=false;button.innerHTML=label;status.focus();}
  finally{form.removeAttribute('aria-busy');}
 });
-if(page==='team'&&params.preview!=='1'){
- const cached=storage.get('team-public',null);
- if(Array.isArray(cached?.members)&&cached.members.length&&Array.isArray(cached.paragraphs)&&cached.title&&cached.intro)bundle.content.team=cached;
-}
 if(page==='property'&&!bundle.properties.some(p=>p.id===params.id)){const cached=storage.get('property-preview',null);if(cached?.id===params.id&&Array.isArray(cached.imagenes))bundle.properties.push(cached);}
-if(['property','article','team'].includes(page))main.innerHTML=renderPage(bundle,page,params);
+if(['property','article'].includes(page))main.innerHTML=renderPage(bundle,page,params);
 let heroIntroPending=false,heroIntroTimer=null;
 function releaseHeroIntro(initialize=true){if(!heroIntroPending)return;heroIntroPending=false;window.clearTimeout(heroIntroTimer);main.querySelector('.hero,.team-hero')?.removeAttribute('data-motion-pending');if(initialize)initializeReferenceMotion(main);}
 let preview=false;
@@ -302,7 +298,6 @@ async function refreshLatestReviews(){
   if (!live.content?.home) throw Error('feed');
   if(preview)live=withPreviewWidgets(bundle.content,live);
   bundle = live;syncHeader(live.content);lastReviewRefresh=Date.now();
-  if(page==='team'&&live.content.team)storage.set('team-public',live.content.team);
   if(page==='review'&&dirty){releaseHeroIntro();syncReviews(live);return;}
   if (dirty&&page!=='home') return;
   const previousHero = main.querySelector('.hero');
