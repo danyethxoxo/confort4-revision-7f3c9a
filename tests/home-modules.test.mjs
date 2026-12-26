@@ -8,6 +8,7 @@ const content=editorialContent(JSON.parse(fs.readFileSync(new URL('../content/si
 const history={id:'sold-test',title:'Sold test',photo:'assets/historial-polanco.webp',status:'vendida',published:true};
 content.transactions.items=[history];content.transactions.visible=true;
 content.home.modules=['properties','transactions','faq','clients'];content.home.hiddenModules=[];
+content.clients.items.forEach(item=>item.blurFaces=false);
 const bundle={content,properties:[],reviews:[]};
 const document=new JSDOM('<main>'+renderPage(bundle,'home')+'</main>').window.document,main=document.querySelector('main');
 assert.deepEqual([...main.querySelectorAll('[data-home-module]')].map(n=>n.dataset.homeModule),['properties','transactions','faq','clients']);

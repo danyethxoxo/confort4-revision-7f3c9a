@@ -11,7 +11,7 @@ function start() {
   window[`ga-disable-${id}`] = false;
   window.dataLayer ||= [];
   function tag() { window.dataLayer.push(arguments); }
-  window.confort4Track = (name) => tag('event', name, {page_path: location.pathname});
+  window.confort4Track = (name, details = {}) => tag('event', name, {...details, page_path: location.pathname});
   tag('consent', 'default', {analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
   tag('js', new Date());
   tag('config', id, {allow_google_signals:false, allow_ad_personalization_signals:false, send_page_view:false});

@@ -19,6 +19,14 @@ if(live){
   if(url&&!Object.hasOwn(sources,url))sources[url]={};
  }
 }
+const editorialFiles=new Map();
+for(const file of await fs.readdir(path.join(root,'dist/assets'))){
+ if(!/^editorial-[a-z-]+\.jpg$/.test(file))continue;
+ const url=originalPhotoURL('assets/'+file);
+ if(!url)continue;
+ editorialFiles.set(url,path.join(root,'dist/assets',file));
+ sources[url]??={};
+}
 const oldAssets=new Set(Object.values(sources).flatMap(entry=>typeof entry==='string'?[entry]:Object.values(entry)));
 const originalCache=path.join(os.tmpdir(),'confort4-original-photos');await fs.mkdir(originalCache,{recursive:true});
 const entries=Object.entries(sources);let next=0,prepared=0;
@@ -31,9 +39,9 @@ async function worker(){
   const asset='assets/property-sdr/'+hash+'-'+PHOTO_VERSION+'.webp';
   if(!url.startsWith('https://')||!/^assets\/property-sdr\/[a-z0-9-]+\.webp$/.test(asset))throw Error('Invalid photo manifest entry');
   // Always encode from the original, never from a previously compressed derivative.
-  let bytes;
+  let bytes=editorialFiles.has(url)?await fs.readFile(editorialFiles.get(url)):null;
   const cached=path.join(originalCache,hash+'.original');
-  if(!process.argv.includes('--refresh'))bytes=await fs.readFile(cached).catch(()=>null);
+  if(!bytes&&!process.argv.includes('--refresh'))bytes=await fs.readFile(cached).catch(()=>null);
   if(!bytes){const response=await fetch(url,{signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error(`Photo download failed: ${response.status}`);bytes=Buffer.from(await response.arrayBuffer());await fs.writeFile(cached,bytes);}
   // Sharp discards metadata by default: no HDR gain maps, XMP or MPF survive.
   // Auto-orient before stripping EXIF so portrait photos remain upright.

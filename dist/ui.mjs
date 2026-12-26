@@ -1,6 +1,7 @@
+import {publicHistoryItem} from './public-history.mjs';
 import {cleanHTMLLinks} from './page-links.mjs?v=20261202cleanlinks';
 import {renderPrivacyNotice} from './privacy-render.mjs?v=campaign1';
-import {privacySummary} from './privacy-policy.mjs?v=20261119kwprivacy';
+import {privacySummary} from './privacy-policy.mjs?v=audit78';
 import {propertyImageSource} from './property-image-sources.mjs?v=20261121review';
 import {reviewForm,reviewFormFor} from './review-form.mjs?v=20261121review';
 import {livingScene,metricsScene} from './living-scene.mjs?v=20261119kwprivacy';
@@ -11,28 +12,19 @@ function storyCarousel(id,title,intro,items,cards) {
 }
 export function clientsModule(data) {
  const module=data.clients;
- const items=(module?.items||[]).filter(item=>item.published!==false&&item.photo);
+ const items=(module?.items||[]).filter(item=>item.published!==false&&item.blurFaces===false&&item.photo);
  return storyCarousel('nuestros-clientes',module?.title||'Nuestros Clientes',module?.intro||'Personas e historias que nos inspiran a seguir acompañando.',items,items.map(item=>`<figure class="story-card client-story" data-blur-faces="${item.blurFaces!==false}"><div class="story-photo" data-motion-image data-motion-framing="faces"><img src="${safeImage(item.photo,'card')}" srcset="${safeImageSet(item.photo,'card')}" sizes="${imageSizes('card')}" alt="${e(item.alt||'Alberto y Renata con sus clientes')}" width="900" height="1100" loading="lazy" decoding="async"></div><figcaption>${item.quote&&item.quoteVerified===true?`<blockquote>“${e(item.quote)}”</blockquote>${item.name?`<span>${e(item.name)}</span>`:''}`:`<p>${e(item.caption||'Gracias por permitirnos acompañar su proyecto.')}</p>`}</figcaption></figure>`).join(''));
 }
-function publicHistoryLocation(location='') {
- const parts=location.split('·').map(part=>part.trim());
- if (/^\d/.test(parts[0])||parts[0].includes('#'))parts.shift();
- return parts.map(part=>part.replace(/\s+\d{5}$/, '')).filter(Boolean).join(' · ');
-}
-function publicHistoryTitle(title){return title.replace(/\s+#.*$/, '').trim();}
 export function transactionsModule(data) {
  const module=data.transactions;if(module?.visible===false)return '';
- const items=(module?.items||[]).filter(item=>item.published===true&&item.cancelled!==true&&item.photo&&item.title&&['vendida','rentada','cancelada','fuera_del_mercado','expirada'].includes(item.status));
- return storyCarousel('operaciones-cerradas',module?.title||'Historias que ya encontraron su lugar.',module?.intro||'Propiedades vendidas y rentadas con el acompañamiento de Confort4.',items,items.map(item=>`<article class="story-card transaction-story"><div class="story-photo" data-motion-image><img src="${safeImage(item.photo)}" srcset="${safeImageSet(item.photo)}" sizes="${imageSizes('large')}" alt="${e(publicHistoryTitle(item.title))}" width="1000" height="700" loading="lazy" decoding="async"><span class="transaction-status">${({vendida:'VENDIDA',rentada:'RENTADA',cancelada:'CANCELADA',fuera_del_mercado:'FUERA DEL MERCADO',expirada:'EXPIRADA'})[item.status]}</span><div class="transaction-overlay">${Number.isFinite(item.price)&&item.price>0&&['MXN','USD'].includes(item.currency)?`<p class="history-price"><strong>${e(new Intl.NumberFormat('es-MX',{style:'currency',currency:item.currency,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(item.price))} <small>${e(item.currency)}</small></strong></p>`:''}${publicHistoryLocation(item.location)?`<p>${e(publicHistoryLocation(item.location))}</p>`:''}</div></div><div class="story-copy"><h3>${e(publicHistoryTitle(item.title))}</h3></div></article>`).join(''));
+ const items=(module?.items||[]).filter(item=>item.published===true&&item.cancelled!==true&&item.photo&&item.title&&['vendida','rentada','cancelada','fuera_del_mercado','expirada'].includes(item.status)).map(publicHistoryItem);
+ return storyCarousel('operaciones-cerradas',module?.title||'Historias que ya encontraron su lugar.',module?.intro||'Propiedades vendidas y rentadas con el acompañamiento de Confort4.',items,items.map(item=>`<article class="story-card transaction-story"><div class="story-photo" data-motion-image><img src="${safeImage(item.photo)}" srcset="${safeImageSet(item.photo)}" sizes="${imageSizes('large')}" alt="${e(item.title)}" width="1000" height="700" loading="lazy" decoding="async"><span class="transaction-status">${({vendida:'VENDIDA',rentada:'RENTADA',cancelada:'CANCELADA',fuera_del_mercado:'FUERA DEL MERCADO',expirada:'EXPIRADA'})[item.status]}</span><div class="transaction-overlay">${Number.isFinite(item.price)&&item.price>0&&['MXN','USD'].includes(item.currency)?`<p class="history-price"><strong>${e(new Intl.NumberFormat('es-MX',{style:'currency',currency:item.currency,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(item.price))} <small>${e(item.currency)}</small></strong></p>`:''}</div></div><div class="story-copy"><h3>${e(item.title)}</h3></div></article>`).join(''));
 }
 export function featuredProperties(bundle) {
  const properties=bundle.properties||[];
  if(!properties.length)return `<section class="featured-section wrap"><h2>Propiedades</h2><p>El catálogo se está actualizando. Cuéntanos qué buscas.</p>${link('contacto.html','Contactar al equipo')}</section>`;
  return `<section class="featured-section wrap" id="propiedades"><div class="module-heading"><h2>${e(bundle.content.widgets?.properties?.title||'Propiedades')}</h2>${link(bundle.content.widgets?.properties?.buttonHref||'propiedades.html',bundle.content.widgets?.properties?.buttonLabel||'Explorar el catálogo')}</div>
-  <div class="featured-carousel" data-feature-index="0" data-feature-paused="false" role="region" aria-label="Propiedades destacadas">
-   ${properties.map((property,index)=>`<article class="featured-slide" ${index?'hidden':''}><a class="featured-image" href="${propertyURL(property.id)}"><img src="${safeImage(imageOf(property))}" srcset="${safeImageSet(imageOf(property))}" sizes="${imageSizes('large')}" alt="${e(property.titulo)}" width="1600" height="1000" loading="lazy"></a><div class="featured-caption"><div><p>${e(property.operacion)} · ${e([property.colonia,property.municipio].filter(Boolean).join(', '))}</p><h3><a href="${propertyURL(property.id)}">${e(property.titulo)}</a></h3></div><p class="property-price">${e(money(property.precio,property.moneda))} <small>${e(property.moneda||'MXN')}</small></p></div></article>`).join('')}
-   <div class="featured-controls"><span data-feature-count aria-live="off">1 / ${properties.length}</span><button class="text-button" data-feature-toggle>Pausar</button><button data-feature-direction="-1" aria-label="Propiedad anterior">${icon('arrow')}</button><button data-feature-direction="1" aria-label="Siguiente propiedad">${icon('arrow')}</button></div>
-  </div>
+  <div class="property-grid">${properties.slice(0,3).map(propertyCard).join('')}</div>
  </section>`;
 }
 import {articleRoutes,propertyRoutes} from './routes.mjs?v=20261202cleanlinks';
@@ -53,7 +45,7 @@ const availablePosts=data=>(data.posts||[]).filter(p=>p.published!==false);
 const postURL=slug=>articleRoutes[slug]||'articulo/?slug='+encodeURIComponent(slug);
 const contactURL=intent=>'contacto/?interes='+encodeURIComponent(intent)+'#contacto';
 export function propertyCard(p){return `<article class="property-card" data-property="${e(p.id)}" data-operation="${e(p.operacion)}"><div class="property-photo"><a href="${propertyURL(p.id)}"><img src="${safeImage(imageOf(p),'card')}" srcset="${safeImageSet(imageOf(p),'card')}" sizes="${imageSizes('card')}" alt="${e(p.titulo)}" loading="lazy" decoding="async" width="700" height="480"></a><span class="property-operation">${e(p.operacion)}</span><button class="favorite-button" data-favorite="${e(p.id)}" aria-label="Guardar propiedad" aria-pressed="false">${icon('heart')}</button></div><div class="property-copy"><p class="property-location">${e([p.colonia,p.municipio].filter(Boolean).join(' · '))}</p><h3><a href="${propertyURL(p.id)}">${e(p.titulo)}</a></h3><p class="property-price">${e(money(p.precio,p.moneda))} <small>${e(p.moneda||'MXN')}${p.operacion==='renta'?' / mes':''}</small></p><ul class="property-facts"><li>${e(p.recamaras??'—')} rec.</li><li>${e(p.banos??'—')} baños</li><li>${e(p.m2_construccion||p.m2_terreno||'—')} m²</li></ul></div></article>`;}
-export function propertyModule(bundle,full=false){if(!full)return featuredProperties(bundle);return `<section class="catalog-section wrap" id="propiedades"><div class="module-heading"><div><h2>${full?'Encuentra tu próximo espacio.':'Espacios con una historia por empezar.'}</h2><p>Selección de Confort4. Disponibilidad sujeta a confirmación.</p></div>${!full?link('propiedades.html','Explorar propiedades'):''}</div><div class="catalog-meta"><span id="catalog-count" role="status">${bundle.properties.length} propiedades</span><div class="catalog-actions" aria-label="Filtrar propiedades"><button type="button" data-catalog-filter="all" aria-pressed="true">Todas</button><button type="button" data-catalog-filter="venta" aria-pressed="false">Venta</button><button type="button" data-catalog-filter="renta" aria-pressed="false">Renta</button><button type="button" data-catalog-filter="saved" aria-pressed="false">Guardadas</button></div></div><div id="property-grid" class="property-grid">${bundle.properties.map(propertyCard).join('')}</div><p class="catalog-disclaimer">Precios en la moneda indicada. La publicación de una propiedad no garantiza su disponibilidad al momento de la consulta.</p></section>`;}
+export function propertyModule(bundle,full=false){if(!full)return featuredProperties(bundle);return `<section class="catalog-section wrap" id="propiedades"><div class="module-heading"><div><h2>${full?'Encuentra tu próximo espacio.':'Espacios con una historia por empezar.'}</h2><p>Selección de Confort4. Disponibilidad sujeta a confirmación.</p></div>${!full?link('propiedades.html','Explorar propiedades'):''}</div><div class="catalog-meta"><span id="catalog-count" role="status">${bundle.properties.length} propiedades</span><div class="catalog-actions" role="group" aria-label="Filtrar propiedades"><button type="button" data-catalog-filter="all" aria-pressed="true">Todas</button><button type="button" data-catalog-filter="venta" aria-pressed="false">Venta</button><button type="button" data-catalog-filter="renta" aria-pressed="false">Renta</button><button type="button" data-catalog-filter="saved" aria-pressed="false">Mis guardadas</button></div></div><div id="property-grid" class="property-grid">${bundle.properties.map(propertyCard).join('')}</div><p class="catalog-disclaimer">Precios en la moneda indicada. La publicación de una propiedad no garantiza su disponibilidad al momento de la consulta.</p></section>`;}
 export function intents(data) {
  const purchase = data.services.filter(service => service.id !== 'rentar');
  const rental = data.services.find(service => service.id === 'rentar');
@@ -108,7 +100,7 @@ export function contactForm(data={},primary=false) {
   <div class="contact-form-intro">
    <${primary?'h1':'h2'}>${e(data.projectConfig?.title||'¿Tienes algo en mente?')}</${primary?'h1':'h2'}>
    <p>${e(data.projectConfig?.intro||'Comprar, vender o rentar. Cuéntanos qué tienes en mente y empecemos por ahí.')}</p>
-   ${primary?phoneLinks(data):''}
+   ${primary?phoneLinks(data):homeWhatsApp(data)}
   </div>
   <form method="post" class="site-form contact-single" data-kind="contact">
    <${primary?'h2':'h3'}>${e(data.projectConfig?.formTitle||'Cuéntanos tu proyecto')}</${primary?'h2':'h3'}>
@@ -117,7 +109,7 @@ export function contactForm(data={},primary=false) {
     <label>Me interesa<select name="interest" required><option value="">Elige una opción</option><option value="vender">Vender una propiedad</option><option value="comprar">Comprar una propiedad</option><option value="rentar-arrendador">Poner mi propiedad en renta</option><option value="rentar-inquilino">Encontrar una propiedad en renta</option><option value="general">Otro proyecto</option></select></label>
     <label><span data-zone-label>¿Cuál es tu zona de interés? · opcional</span><input name="zone" maxlength="120" placeholder="Colonia o alcaldía"></label>
     ${field('email','Correo electrónico','email','autocomplete="email" maxlength="254" required')}
-    ${field('phone','Teléfono','tel','autocomplete="tel" maxlength="30"')}
+    ${field('phone','Teléfono (10 dígitos)','tel','autocomplete="tel" inputmode="tel" pattern="[0-9]{10}" maxlength="20" required')}
    </div>
    <label class="message-field">¿Qué te gustaría lograr?<textarea name="message" rows="3" maxlength="2000" placeholder="Cuéntanos lo que más te importa · opcional"></textarea></label>
    <div class="contact-consent-row"><label class="consent"><input type="checkbox" name="consent" required><span>Autorizo el uso de mis datos para atender mi solicitud conforme al <a href="privacidad.html">aviso de privacidad</a>.</span></label>${compactPrivacy}</div>
@@ -166,6 +158,7 @@ export function renderPage(...args){return cleanHTMLLinks(renderPageContent(...a
 function renderPageContent(bundle,page,params={}){
  bundle={...bundle,content:editorialContent(bundle.content)};
  const d=bundle.content,properties=bundle.properties||[];
+ if(page==='thanks')return `<section class="wrap project-received"><h1>Gracias por contarnos tu proyecto.</h1><p>Recibimos tu solicitud. Alberto o Renata se pondrán en contacto contigo para revisar los siguientes pasos.</p><div class="audit-contact-actions">${homeWhatsApp(d)}${link('propiedades.html','Explorar el catálogo','button')}</div></section>`;
  if(page==='privacy')return renderPrivacyNotice(d);
  if(page==='review'){
   const c=d.reviewPage,labels={'Cuéntanos tu experiencia':'formTitle','Nombre para mostrar':'nameLabel','Correo electrónico':'emailLabel','¿En qué te acompañamos?':'interestLabel','¿Cómo fue tu experiencia?':'ratingLabel','Tu experiencia':'messageLabel','Comparte cómo fue trabajar con Confort4. Evita incluir datos privados de otras personas.':'messagePlaceholder','Enviar mi reseña':'buttonLabel'};
@@ -174,7 +167,7 @@ function renderPageContent(bundle,page,params={}){
  }
  if(page==='home'){
   const modules={statement:()=>`<section class="brand-statement wrap"><p class="scroll-copy">${e(d.statement.text)}</p>${link(d.statement.buttonHref,d.statement.buttonLabel)}${kwAssociation()}</section>`,properties:()=>propertyModule(bundle),reviews:()=>googleReviewModule(d,bundle.reviews),clients:()=>clientsModule(d),process:()=>processModule(d),metrics:()=>metricsScene(bundle),living:()=>livingScene(bundle),faq:()=>faqModule(d),transactions:()=>transactionsModule(d),journal:()=>journal(d)};
-  return `<section class="hero wrap"><div class="hero-visual"><img class="hero-image" src="${safeImage(d.home.photo)}" srcset="${safeImageSet(d.home.photo)}" sizes="${imageSizes('large')}" alt="${e(d.home.photoAlt)}" width="1920" height="1280" fetchpriority="high"></div><div class="hero-content"><h1>${e(d.home.title)}</h1><div class="hero-aside"><span class="hero-market">Asesoría inmobiliaria en Ciudad de México</span><p>${e(d.home.intro)}</p><div class="audit-contact-actions">${link(d.home.buttonHref,d.home.buttonLabel,'button')}${homeWhatsApp(d)}</div></div></div></section>${d.home.modules.filter(id=>!d.home.hiddenModules.includes(id)).map(id=>homeModule(id,modules[id]?.()||'')).join('')}<section class="page-cta wrap"><h2>Hablemos de tu proyecto</h2><div class="audit-contact-actions">${link('contacto.html','Cuéntanos tu proyecto','button')}${homeWhatsApp(d)}</div></section>`;
+  return `<section class="hero wrap"><div class="hero-visual"><img class="hero-image" src="${safeImage(d.home.photo)}" srcset="${safeImageSet(d.home.photo)}" sizes="${imageSizes('large')}" alt="${e(d.home.photoAlt)}" width="1920" height="1280" fetchpriority="high"></div><div class="hero-content"><h1>${e(d.home.title)}</h1><div class="hero-aside"><span class="hero-market">Asesoría inmobiliaria en Ciudad de México</span><p>${e(d.home.intro)}</p><div class="audit-contact-actions">${link(d.home.buttonHref,/^(Empecemos|Hablemos de) tu proyecto$/i.test(d.home.buttonLabel)?'Cuéntanos tu proyecto':d.home.buttonLabel,'button')}${homeWhatsApp(d)}</div></div></div></section>${d.home.modules.filter(id=>!d.home.hiddenModules.includes(id)).map(id=>homeModule(id,modules[id]?.()||'')).join('')}${contactForm(d)}`;
 
  }
  if(['vender','comprar','rentar'].includes(page)){
@@ -186,7 +179,7 @@ function renderPageContent(bundle,page,params={}){
  }
  if(page==='team')return teamPage(bundle);
  if(page==='contact')return contactForm(d,true);
- if(page==='catalog')return `<section class="page-intro catalog-intro wrap"><h1>Tu próximo espacio,<br>más cerca.</h1></section>${propertyModule(bundle,true)}<div class="wrap catalog-external"><div class="full-catalog"><h2>Más propiedades en KW</h2><div><a class="button" href="https://confort4.kw.com/search/sale?viewport=19.524809717284178%2C-99.03496248046875%2C19.272544505959477%2C-99.30412751953125" target="_blank" rel="noopener">En venta ${icon('up')}</a><a class="button" href="https://confort4.kw.com/search/rent?viewport=19.524809717284178%2C-99.03496248046875%2C19.272544505959477%2C-99.30412751953125" target="_blank" rel="noopener">En renta ${icon('up')}</a></div></div></div>${transactionsModule(d)}${contactForm(d)}`;
+ if(page==='catalog')return `<section class="page-intro catalog-intro wrap"><h1>Tu próximo espacio,<br>más cerca.</h1></section>${propertyModule(bundle,true)}<div class="wrap catalog-external"><div class="full-catalog"><h2>Más propiedades en KW</h2><div><a class="button" href="https://confort4.kw.com/search/sale?utm_source=confort4&amp;utm_medium=referral&amp;utm_campaign=catalogo&amp;viewport=19.524809717284178%2C-99.03496248046875%2C19.272544505959477%2C-99.30412751953125" target="_blank" rel="noopener">En venta ${icon('up')}</a><a class="button" href="https://confort4.kw.com/search/rent?utm_source=confort4&amp;utm_medium=referral&amp;utm_campaign=catalogo&amp;viewport=19.524809717284178%2C-99.03496248046875%2C19.272544505959477%2C-99.30412751953125" target="_blank" rel="noopener">En renta ${icon('up')}</a></div></div></div>${transactionsModule(d)}${contactForm(d)}`;
  if(page==='property'){
   const p=properties.find(p=>p.id===params.id);if(!p)return `<section class="page-intro wrap"><h1>Esta propiedad ya no está en el catálogo.</h1><p>Podemos ayudarte a encontrar otras opciones.</p>${link('propiedades.html','Explorar propiedades','button')}</section>`;
   return propertyDetail(bundle,p);
