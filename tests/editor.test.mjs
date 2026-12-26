@@ -9,7 +9,7 @@ const properties=JSON.parse(fs.readFileSync(new URL('../content/inventory.json',
 const d=editorialContent(raw);assert.equal(validateContent(d),d);assert.equal(raw.home.layoutVersion,undefined,'Defaults do not mutate published content');
 d.home.buttonLabel='Mi botón';d.home.buttonHref='https://example.com/proyecto';d.home.photo='assets/home-detail.jpg';
 d.widgets.properties.title='Espacios disponibles';d.widgets.reviews.title='Experiencias reales';
-d.processTitle='Estrategia editable';d.process[0].image='https://iloetojomzqtadkithtv.supabase.co/storage/v1/object/public/confort4-media/etapa.jpg';
+d.processTitle='Estrategia editable';d.process[0].image='https://wtactxmqpldgilwscbci.supabase.co/storage/v1/object/public/confort4-media/etapa.jpg';
 d.metrics.items[0]={label:'Cifra manual',source:'manual',value:123};d.metrics.title='Cifras nuevas';
 d.living.title='Una frase nueva';d.faqConfig.title='Dudas de clientes';
 d.home.modules=['clients','reviews','properties','process','metrics','living','faq','transactions'];

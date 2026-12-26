@@ -1,3 +1,14 @@
+import {bridge} from './bridge.ts';
+async function refreshInventory(query?:string,reference?:string){
+ const full=query===undefined&&reference===undefined;
+ const ids=full?await rpc('confort4_sync_ids'):[];
+ const r=await bridge(rpc,{action:'inventory',ids,query,reference},full?24000:7500);
+ if(!r.ok)throw Error('inventory_unavailable');
+ const {items}=await r.json();
+ if(!Array.isArray(items))throw Error('invalid_inventory');
+ const changed=await rpc('confort4_merge_inventory',{p_items:items,p_full:full});
+ return {count:items.length,changed};
+}
 import {publicHistory} from './public-history.mjs';
 import {validateContent} from './content-validation.mjs';
 import {ensurePropertyMedia} from './property-media.mjs';
@@ -24,6 +35,13 @@ export async function handle(req:Request){
   const buffer=new Uint8Array(size);let offset=0;for(const part of parts){buffer.set(part,offset);offset+=part.length;}
   let body;try{body=JSON.parse(new TextDecoder().decode(buffer));}catch{return response({error:'Solicitud inválida.'},400);}
   if(!body||typeof body!=='object'||Array.isArray(body)||typeof body.action!=='string')return response({error:'Solicitud inválida.'},400);
+  if(body.action==='sync'){
+   const token=req.headers.get('x-confort4-link');
+   if(!token||token!==await rpc('confort4_bridge_token'))return response({error:'Acceso restringido.'},403);
+   const result=await refreshInventory();
+   const mail=await bridge(rpc,{action:'check'}).then(r=>r.json()).catch(()=>({email:false}));
+   return response({...result,email:mail.email===true});
+  }
   if(!['public','login','bootstrap','save','publish','restore','submissions','followup','moderate','inventory','select_property','settings','upload','history','catalog','resolve_property','property_media'].includes(body.action))return response({error:'Acción no permitida.'},400);
   if(body.action==='login'){
    const username=String(body.args?.username||'').trim().toLowerCase(),password=body.args?.password;
@@ -46,6 +64,9 @@ export async function handle(req:Request){
   if(!await rpc('confort4_actor_role',{p_user:user.id}))return response({error:'Tu cuenta no tiene acceso a Confort4.'},403);
   if(!await rate(body.action==='upload'?'uploads':'editor',user.id,body.action==='upload'?10:60))return slowDown();
   if(body.action==='catalog')return response(await rpc('confort4_advisor_cards',{p_user:user.id,p_items:await rpc('confort4_catalog_picker',{p_user:user.id})}));
+  if(body.action==='inventory'){
+   try{await refreshInventory(String(body.args?.query||'').slice(0,100));}catch{console.warn('Using saved inventory');}
+  }
   if(body.action==='inventory')return response(await rpc('confort4_advisor_cards',{p_user:user.id,p_items:await rpc('confort4_inventory',{p_query:body.args?.query||'',p_public:false})}));
   if(body.action==='property_media')return response({images:await ensurePropertyMedia(rpc,user.id,body.args?.id,body.args?.refresh===true)});
   if(body.action==='select_property'){
@@ -56,7 +77,10 @@ export async function handle(req:Request){
    let url;try{url=new URL(body.args?.url);}catch{return response({error:'Pega un enlace de propiedad de KW.'},400);}
    const reference=url.pathname.match(/\/property\/[^/]+\/(\d{8,20})\/?$/)?.[1];
    if(String(body.args?.url).length>2048||!['https:','http:'].includes(url.protocol)||!(url.hostname==='kw.com'||url.hostname.endsWith('.kw.com'))||url.username||url.password||url.port||!reference)return response({error:'Usa un enlace de propiedad de kw.com o de un sitio de KW.'},400);
+   let offline=false;
+   try{await refreshInventory(undefined,reference);}catch{offline=true;}
    const rows=await rpc('confort4_catalog_picker',{p_user:user.id,p_reference:reference});
+   if(offline&&!rows.length)return response({error:'KW no está disponible para consultar esta propiedad. Inténtalo de nuevo.'},503);
    for(const row of rows)row.imagenes=await ensurePropertyMedia(rpc,user.id,row.id);
    return response(await rpc('confort4_advisor_cards',{p_user:user.id,p_items:rows}));
   }

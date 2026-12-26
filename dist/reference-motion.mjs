@@ -1,4 +1,4 @@
-import {savePhotoData} from './photo-policy.mjs?v=20261117budget';
+import {savePhotoData} from './photo-policy.mjs?v=c4db1';
 import {motionTiming as timing, clampProgress, intervalProgress, expansionState, lineGradientPosition} from './motion-rules.mjs?v=20261121fast';
 import {initializeMotionNavigation} from './motion-navigation.mjs?v=20261114catalog';
 

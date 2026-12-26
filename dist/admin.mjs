@@ -2,7 +2,7 @@ import {cleanPageURL} from './page-links.mjs?v=20261202cleanlinks';
 import {editorialContent,homeModuleLabels} from './editorial-model.mjs?v=20261119privacyindex';
 import {openImageCropper} from './image-cropper.mjs?v=20261119privacyindex';
 import {editorialEditor,imageEditor} from './admin-editors.mjs?v=20261124clientblurcontrol';
-import {e,safeURL,safeImage,money,imageOf} from './ui.mjs?v=20261202cleanlinks';
+import {e,safeURL,safeImage,money,imageOf} from './ui.mjs?v=c4db1';
 import {validateContent,moduleTypes} from './content-validation.mjs?v=20261124clientblurcontrol';
 const config=window.CONFORT4_FORMS,base=config.endpoint.split('/functions/')[0],endpoint=config.endpoint.replace('confort4-forms','confort4-site');
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];

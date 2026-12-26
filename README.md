@@ -46,7 +46,7 @@ Si falla la conexión, el catálogo conserva la última selección incluida en l
 
 ## Supabase y correo
 
-Proyecto `iloetojomzqtadkithtv`. Esquema privado `confort4`, tablas con RLS y sin acceso directo anónimo/autenticado. Las funciones RPC son exclusivas de `service_role`, ejecutadas por Edge Functions:
+Proyecto `wtactxmqpldgilwscbci`. Esquema privado `confort4`, tablas con RLS y sin acceso directo anónimo/autenticado. Las funciones RPC son exclusivas de `service_role`, ejecutadas por Edge Functions:
 
 - `confort4-forms`: validación, consentimiento, límites, deduplicación, persistencia y aviso por Resend. Si falla el correo, conserva el contacto.
 - `confort4-site`: contenido publicado; identidad validada con Auth y membresía propia para el panel; MFA cuando la cuenta lo tiene habilitado; control de versión; subida de imágenes con tipo/firma/tamaño validados.

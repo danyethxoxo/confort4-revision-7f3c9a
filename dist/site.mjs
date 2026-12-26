@@ -1,18 +1,18 @@
 import {cleanPageURL,normalizePageLinks} from './page-links.mjs?v=20261202cleanlinks';
-import {propertyRoutes} from './routes.mjs?v=20261202cleanlinks';
+import {propertyRoutes} from './routes.mjs?v=c4db1';
 import {privacyVersion} from './privacy-policy.mjs?v=20261121review';
 import {clearVisitorPreferences} from './visitor-storage.mjs?v=20261121review';
 import {headerConfig} from './header-model.mjs?v=20261121review';
 import {renderHeaderNavigation} from './header-render.mjs?v=auditremaining1';
-import {applyGalleryImage} from './photo-policy.mjs?v=20261128galleryseo';
+import {applyGalleryImage} from './photo-policy.mjs?v=c4db1';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=audit78';
-import {initializeReferenceMotion} from './reference-motion.mjs?v=20261121review';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=c4db1';
+import {initializeReferenceMotion} from './reference-motion.mjs?v=c4db1';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
-import {initializePropertySlideshow} from './property-slideshow.mjs?v=20261121review';
+import {initializePropertySlideshow} from './property-slideshow.mjs?v=c4db1';
 import {initializeStoryCarousels} from './story-carousels.mjs?v=auditremaining1';
 const config=window.CONFORT4_FORMS,main=document.querySelector('main'),page=document.body.dataset.page,params=Object.fromEntries(new URLSearchParams(location.search));
 
