@@ -1,3 +1,4 @@
+import {bridge} from './bridge.ts';
 import {PRIVACY_VERSION,privacyVersion} from './privacy-policy.mjs';
 import {corsOrigin} from './site-origins.mjs';
 // Public anonymous form via the project's anon JWT; no client can read stored data.
@@ -75,10 +76,10 @@ Deno.serve(async(req:Request)=>{
   try{
    const config=await rpc('confort4_email_config');
    if(!config?.to||!resendKey||!sender)console.warn('confort4-forms: incomplete email configuration',JSON.stringify({recipient:!!config?.to,resend:!!resendKey,sender:!!sender}));
-   if(config?.to&&resendKey&&sender&&emailStatus!=='sent'&&(claimed=await rpc('confort4_claim_notification',{p_id:saved.id}))){
+   if(config?.to&&emailStatus!=='sent'&&(claimed=await rpc('confort4_claim_notification',{p_id:saved.id}))){
     const p=input.payload;
     const lines=[input.kind==='review'?'Nueva reseña de Confort4':'Nuevo contacto de Confort4','',`Nombre: ${p.name}`,`Correo: ${p.email||'No indicado'}`,`Teléfono: ${p.phone||'No indicado'}`,`Interés: ${p.interest}`,...(p.project?Object.entries(p.project).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`):[]),...(input.kind==='review'?[`Calificación: ${p.rating}/5`,`Permiso de publicación: ${p.publishConsent?'Sí':'No'}`]:[]),'',p.message,'',`Referencia: ${saved.id}`];
-    const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+resendKey,'Content-Type':'application/json; charset=utf-8','Idempotency-Key':'confort4-'+saved.id},body:JSON.stringify({from:sender,to:[config.to],...(p.email?{reply_to:p.email}:{}),subject:(input.kind==='review'?'Confort4 · Nueva reseña: ':'Confort4 · Nuevo contacto: ')+p.name.replace(/[\r\n]/g,' '),text:lines.join('\n')}),signal:AbortSignal.timeout(8000)});
+    const mail=resendKey&&sender?await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+resendKey,'Content-Type':'application/json; charset=utf-8','Idempotency-Key':'confort4-'+saved.id},body:JSON.stringify({from:sender,to:[config.to],...(p.email?{reply_to:p.email}:{}),subject:(input.kind==='review'?'Confort4 · Nueva reseña: ':'Confort4 · Nuevo contacto: ')+p.name.replace(/[\r\n]/g,' '),text:lines.join('\n')}),signal:AbortSignal.timeout(8000)}):await bridge(rpc,{action:'notify',to:config.to,id:saved.id,reply:p.email,text:lines.join('\n'),subject:(input.kind==='review'?'Nueva reseña: ':'Nuevo contacto: ')+p.name},8500);
     const result=await mail.json().catch(()=>({}));
     emailStatus=mail.ok?'sent':'failed';
     await rpc('confort4_notification_result',{p_id:saved.id,p_sent:mail.ok,p_provider_id:mail.ok?result.id:null});

@@ -1,6 +1,6 @@
 import {motionTiming} from './motion-rules.mjs';
 import {bindSwipe} from './swipe.mjs?v=20261117gallery';
-import {savePhotoData,galleryImageURL} from './photo-policy.mjs?v=20261117sharp';
+import {savePhotoData,galleryImageURL} from './photo-policy.mjs?v=c4db1';
 
 export function initializePropertySlideshow(root,choose,options={}){
  const stage=root.querySelector('.property-photo-stage'),image=root.querySelector('#gallery-main'),thumbs=[...root.querySelectorAll('[data-gallery]')];

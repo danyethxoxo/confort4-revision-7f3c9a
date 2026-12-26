@@ -2,9 +2,9 @@ import {publicHistoryItem} from './public-history.mjs';
 import {cleanHTMLLinks} from './page-links.mjs?v=20261202cleanlinks';
 import {renderPrivacyNotice} from './privacy-render.mjs?v=campaign1';
 import {privacySummary} from './privacy-policy.mjs?v=audit78';
-import {propertyImageSource} from './property-image-sources.mjs?v=20261121review';
+import {propertyImageSource} from './property-image-sources.mjs?v=c4db1';
 import {reviewForm,reviewFormFor} from './review-form.mjs?v=20261121review';
-import {livingScene,metricsScene} from './living-scene.mjs?v=20261119kwprivacy';
+import {livingScene,metricsScene} from './living-scene.mjs?v=c4db1';
 import {editorialContent} from './editorial-model.mjs?v=20261119kwprivacy';
 function storyCarousel(id,title,intro,items,cards) {
  if (!items.length) return '';
@@ -27,7 +27,7 @@ export function featuredProperties(bundle) {
   <div class="property-grid">${properties.slice(0,3).map(propertyCard).join('')}</div>
  </section>`;
 }
-import {articleRoutes,propertyRoutes} from './routes.mjs?v=20261202cleanlinks';
+import {articleRoutes,propertyRoutes} from './routes.mjs?v=c4db1';
 export const e=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 export function safeURL(value){const s=String(value||'');return /^(https:\/\/|assets\/|[a-z0-9-]+(?:\.html|\/)(?:[?#]|$)|#)/i.test(s)?e(s):'#';}
 export function safeImageSet(value,size='large'){return size==='thumb'?'':e((size==='card'?['mobile','card']:['mobile','card','large']).map(profile=>propertyImageSource(value,profile)+' '+({mobile:960,card:1440,large:2560}[profile])+'w').join(', '));}
