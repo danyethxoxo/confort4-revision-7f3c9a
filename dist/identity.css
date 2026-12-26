@@ -748,7 +748,16 @@ body[data-page=contact] .contact-single textarea{flex:1 1 auto;max-height:none}
 .contact-form-intro>.button {margin-top:24px}
 .team-awards strong {font-size:clamp(20px,2.1vw,34px);line-height:1.15;font-weight:500}
 .team-awards a {color:inherit;text-decoration:underline;text-underline-offset:5px}
-@media(min-width:960px){.featured-section .property-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
+.featured-carousel .featured-image::after {background:linear-gradient(transparent 12%,rgba(0,0,0,.45) 40%,rgba(0,0,0,.62) 80%)}
+.featured-carousel .featured-caption>div>p {color:#fff;text-transform:none}
+.featured-facts {display:block;font-size:15px;letter-spacing:0;font-weight:400;margin-top:8px}
+.featured-carousel .featured-controls {padding-right:max(var(--gutter),96px)}
+@media(max-width:767px){
+ .featured-carousel .featured-caption {top:calc(44% + 10px)}
+ .featured-carousel .featured-controls>[data-feature-count] {top:calc(44% - 40px)}
+ .featured-carousel .featured-caption h3 {font-size:clamp(23px,6.7vw,29px)}
+ .featured-carousel .featured-controls {padding-right:86px}
+}
 @media(max-width:767px){
  .hero .hero-frame::after {background:linear-gradient(#14141440,transparent 22%,#0009 75%,#000b)}
  .hero .audit-contact-actions {margin-top:18px}
