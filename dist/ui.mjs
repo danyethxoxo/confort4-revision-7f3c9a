@@ -24,7 +24,10 @@ export function featuredProperties(bundle) {
  const properties=bundle.properties||[];
  if(!properties.length)return `<section class="featured-section wrap"><h2>Propiedades</h2><p>El catálogo se está actualizando. Cuéntanos qué buscas.</p>${link('contacto.html','Contactar al equipo')}</section>`;
  return `<section class="featured-section wrap" id="propiedades"><div class="module-heading"><h2>${e(bundle.content.widgets?.properties?.title||'Propiedades')}</h2>${link(bundle.content.widgets?.properties?.buttonHref||'propiedades.html',bundle.content.widgets?.properties?.buttonLabel||'Explorar el catálogo')}</div>
-  <div class="property-grid">${properties.slice(0,3).map(propertyCard).join('')}</div>
+  <div class="featured-carousel" data-feature-index="0" data-feature-paused="false" role="region" aria-label="Propiedades destacadas">
+   ${properties.map((property,index)=>`<article class="featured-slide" ${index?'hidden':''}><a class="featured-image" href="${propertyURL(property.id)}"><img src="${safeImage(imageOf(property))}" srcset="${safeImageSet(imageOf(property))}" sizes="${imageSizes('large')}" alt="${e(property.titulo)}" width="1600" height="1000" loading="lazy"></a><div class="featured-caption"><div><p>${e(property.operacion)} · ${e([property.colonia,property.municipio].filter(Boolean).join(', '))}</p><h3><a href="${propertyURL(property.id)}">${e(property.titulo)}</a></h3></div><p class="property-price">${e(money(property.precio,property.moneda))} <small>${e(property.moneda||'MXN')}${property.operacion==='renta'?' / mes':''}</small><span class="featured-facts">${[property.recamaras&&property.recamaras+' rec.',property.banos&&property.banos+' baños',(property.m2_construccion||property.m2_terreno)&&(property.m2_construccion||property.m2_terreno)+' m²'].filter(Boolean).map(e).join(' · ')}</span></p></div></article>`).join('')}
+   <div class="featured-controls"><span data-feature-count aria-live="off">1 / ${properties.length}</span><button class="text-button" data-feature-toggle>Pausar</button><button data-feature-direction="-1" aria-label="Propiedad anterior">${icon('arrow')}</button><button data-feature-direction="1" aria-label="Siguiente propiedad">${icon('arrow')}</button></div>
+  </div>
  </section>`;
 }
 import {articleRoutes,propertyRoutes} from './routes.mjs?v=c4db1';
