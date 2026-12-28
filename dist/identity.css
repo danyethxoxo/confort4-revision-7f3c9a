@@ -778,3 +778,7 @@ body[data-page=contact] .contact-single textarea{flex:1 1 auto;max-height:none}
  body[data-page=home] .narrative-process .process-stage figure {order:0;height:clamp(220px,21vw,360px)}
  body[data-page=home] .narrative-process .process-stage h3 {font-size:clamp(26px,2.3vw,38px);margin-top:12px}
 }
+
+header a.nav-project{font-weight:700!important;text-decoration:underline!important;text-underline-offset:5px;text-decoration-thickness:2px!important}
+.catalog-actions{flex-wrap:wrap}.catalog-actions [hidden],.listing-share [hidden]{display:none!important}
+.listing-share{display:grid;gap:4px;border-top:1px solid #dedede;margin-top:18px;padding-top:10px;text-align:center}.listing-share :is(button,a){display:grid;place-items:center;min-height:44px;font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer}.listing-share input{width:100%;min-width:0}

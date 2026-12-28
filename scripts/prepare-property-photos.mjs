@@ -10,8 +10,10 @@ import {originalPhotoURL} from '../dist/photo-policy.mjs';
 const root=path.resolve(import.meta.dirname,'..');
 const sources=JSON.parse(await fs.readFile(path.join(root,'content/property-image-sources.json'),'utf8'));
 const live=process.argv.includes('--live');
+const localPhotos=new Set();
 if(live){
  const snapshot=JSON.parse(await fs.readFile(path.join(root,'.cache/public-site.json'),'utf8'));
+ for(const file of JSON.stringify(snapshot.content).match(/assets\/[\w.-]+\.(?:webp|jpg)/g)||[])localPhotos.add(file.slice(7));
  for(const source of [snapshot.content?.home?.photo,snapshot.content?.team?.cover]){
   const photo=originalPhotoURL(source);
   if(photo&&!Object.hasOwn(sources,photo))sources[photo]={};
@@ -23,7 +25,7 @@ if(live){
 }
 const editorialFiles=new Map();
 for(const file of await fs.readdir(path.join(root,'dist/assets'))){
- if(!/^editorial-[a-z-]+\.jpg$/.test(file))continue;
+ if(!localPhotos.has(file)&&!/^editorial-[a-z-]+\.jpg$/.test(file))continue;
  const url=originalPhotoURL('assets/'+file);
  if(!url)continue;
  editorialFiles.set(url,path.join(root,'dist/assets',file));
