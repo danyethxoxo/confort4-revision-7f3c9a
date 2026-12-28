@@ -8,13 +8,13 @@ const config=context.window.CONFORT4_FORMS;
 const response=await fetch(config.endpoint.replace('confort4-forms','confort4-site'),{method:'POST',headers:{Origin:'https://confort4.mx',apikey:config.publishableKey,Authorization:'Bearer '+config.anonKey,'Content-Type':'application/json'},body:JSON.stringify({action:'public'}),signal:AbortSignal.timeout(25000)});
 let snapshot;
 if(response.ok) snapshot=await response.json();
-else if(response.status===503 && process.argv.includes('--published-fallback')){
+else if([402,503].includes(response.status) && process.argv.includes('--published-fallback')){
  const published=await fetch('https://confort4.mx/',{redirect:'error',signal:AbortSignal.timeout(15000)});
  if(!published.ok)throw Error('Published snapshot unavailable: '+published.status);
  const data=(await published.text()).match(/<script type="application\/json" id="site-data">([\s\S]*?)<\/script>/)?.[1];
  if(!data)throw Error('Published snapshot not found');
  snapshot=JSON.parse(data);
- console.warn('Live snapshot unavailable (503). Keeping the currently published content and inventory.');
+ console.warn('Live snapshot unavailable (HTTP '+response.status+'). Keeping the currently published content and inventory.');
 }else throw Error('Public snapshot unavailable: '+response.status);
 validateContent(snapshot.content);
 if(!Array.isArray(snapshot.properties)||!Array.isArray(snapshot.reviews))throw Error('Invalid public snapshot');

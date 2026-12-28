@@ -1,3 +1,4 @@
+import {displayTitle} from './listing-copy.mjs';
 import {cleanPageURL,normalizePageLinks} from './page-links.mjs?v=20261202cleanlinks';
 import {propertyRoutes} from './routes.mjs?v=c4db1';
 import {privacyVersion} from './privacy-policy.mjs?v=20261121review';
@@ -8,7 +9,7 @@ import {applyGalleryImage} from './photo-policy.mjs?v=c4db1';
 import {preserveHomeModules,withPreviewWidgets} from './home-hydration.mjs?v=20261121review';
 import {bindSwipe} from './swipe.mjs?v=20261121review';
 import {heroSignature,updateHeroContent} from './hero-hydration.mjs?v=20261121review';
-﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=carousel3';
+﻿import {renderPage,googleReviewModule,clientsModule} from './ui.mjs?v=pulido28';
 import {initializeReferenceMotion} from './reference-motion.mjs?v=c4db1';
 import {preserveCatalogPhotos} from './catalog-hydration.mjs?v=20261121review';
 import {preserveTeamMotion} from './team-hydration.mjs?v=20261121review';
@@ -33,14 +34,34 @@ function applyCatalogFilter(){
   if(!card.hidden)count++;
  }
  for(const button of document.querySelectorAll('[data-catalog-filter]'))button.setAttribute('aria-pressed',String(button.dataset.catalogFilter===catalogFilter));
+
+ const saved=document.querySelector('[data-saved-count]');
+ if(saved)saved.textContent=[...grid.querySelectorAll('[data-property]')].filter(card=>favorites.has(card.dataset.property)).length;
+ const reset=document.querySelector('[data-clear-filters]');
+ if(reset)reset.hidden=catalogFilter==='all';
  const status=document.getElementById('catalog-count');
  if(status)status.textContent=count===1?'1 propiedad':count+' propiedades';
 }
 document.addEventListener('click',event=>{
+
+ if(event.target.closest('[data-clear-filters]')){
+  catalogFilter='all';applyCatalogFilter();document.querySelector('[data-catalog-filter=all]').focus();
+ }
+ const copy=event.target.closest('[data-copy-link]');
+ if(copy){
+  const input=copy.nextElementSibling,status=input.nextElementSibling;
+  (async()=>{
+   try{await navigator.clipboard.writeText(input.value);}
+   catch{input.hidden=false;input.select();status.textContent='Selecciona y copia el enlace.';return;}
+   input.hidden=true;status.textContent='Enlace copiado';
+   window.confort4Track?.('share',{method:'copy_link',property_id:trackedProperty()});
+  })();
+ }
  const filter=event.target.closest('[data-catalog-filter]');
  if(filter){catalogFilter=filter.dataset.catalogFilter;applyCatalogFilter();}
  const link=event.target.closest('a');
  if(!link||!window.confort4Track)return;
+ if(link.hasAttribute('data-share-whatsapp')){window.confort4Track('share',{method:'whatsapp',property_id:trackedProperty()});return;}
  if(link.hostname==='confort4.kw.com'){window.confort4Track('outbound_kw');return;}
  const phone=link.protocol==='tel:';
  if(!phone&&link.hostname!=='wa.me')return;
@@ -172,11 +193,11 @@ function init(){
  $$('[data-checklist]').forEach(s=>{const saved=storage.get('checklist-'+s.dataset.checklist,[]);$$('[data-check]',s).forEach((c,i)=>c.checked=!!saved[i]);updateChecklist(s,false);});
  $$('form[data-kind=contact]').forEach(form=>{form.noValidate=true;const requested=params.interes||({vender:'vender',comprar:'comprar'})[page];if([...form.elements.interest.options].some(o=>o.value===requested))form.elements.interest.value=requested;preference(form);zoneLabel(form);if(params.duda){form.elements.message.value='Consulta desde el blog: '+params.duda.slice(0,200); }if(form.matches('.project-form'))setStep(form,0);});
  initSelects();
- markFavorites();
+ markFavorites();applyCatalogFilter();
  if(page==='article'){const post=bundle.content.posts.find(p=>p.slug===params.slug&&p.published!==false);if(post)document.title=post.title+' | Confort4 by KW';}
  if(page==='property'){
   if(!sameGallery){propertySlideshow=initializePropertySlideshow(main,chooseGallery);propertySlideshowStage=main.querySelector('.property-photo-stage');}
-  const property=bundle.properties.find(p=>p.id===params.id);if(property)document.title=property.titulo+' | Confort4 by KW';
+  const property=bundle.properties.find(p=>p.id===params.id);if(property)document.title=displayTitle(property.titulo)+' | Confort4 by KW';
   const description=$('#property-description'),toggle=$('[data-description-toggle]');
   if(toggle&&description){description.classList.add('is-collapsed');toggle.hidden=false;}
   const viewer=$('.property-viewer');
@@ -217,7 +238,7 @@ main.addEventListener('click',ev=>{
  if(target.matches('[data-review-read]')){const figure=target.closest('figure'),dialog=target.closest('.google-reviews').querySelector('.review-full-dialog');$('h2',dialog).textContent=$('figcaption',figure).firstChild.textContent;$('blockquote',dialog).textContent=$('blockquote',figure).textContent;$('[data-review-source]',dialog).textContent=$('figcaption span',figure).textContent+($('time',figure)?' ? '+$('time',figure).textContent:'');dialog.showModal();}
  if(target.matches('[data-review-close]'))target.closest('dialog').close();
  if(target.matches('[data-thumbs-direction]')){const track=$('.property-gallery-thumbs',target.closest('.property-thumbnail-carousel'));track.scrollBy({left:Number(target.dataset.thumbsDirection)*track.clientWidth*.85,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
- if(target.matches('[data-favorite]')){const id=target.dataset.favorite;favorites.has(id)?favorites.delete(id):favorites.add(id);storage.set('favorites',[...favorites]);markFavorites();applyCatalogFilter();}
+ if(target.matches('[data-favorite]')){const id=target.dataset.favorite;if(favorites.has(id))favorites.delete(id);else{favorites.add(id);window.confort4Track?.('save_property',{property_id:id});}storage.set('favorites',[...favorites]);markFavorites();applyCatalogFilter();}
  if(target.matches('[data-gallery]'))chooseGallery($$('[data-gallery]').indexOf(target));
  if(target.matches('[data-gallery-open]')){propertySlideshow?.setViewer(true);$('.property-viewer')?.showModal();}
  if(target.matches('[data-gallery-close]'))$('.property-viewer')?.close();
@@ -256,7 +277,7 @@ main.addEventListener('submit',async ev=>{
  if(fallback)fallback.hidden=true;
  button.disabled=true;button.textContent='Enviando…';form.setAttribute('aria-busy','true');status.textContent='Enviando tu proyecto…';status.classList.remove('is-error');
  try{const res=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+config.anonKey},body:JSON.stringify({...payload,requestId:request.id}),signal:AbortSignal.timeout(20000)});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error||'No pudimos confirmar el envío.');if(form.dataset.kind==='contact')window.confort4Track?.('generate_lead',{form_kind:'contact',source_page:sourcePage,interest:['comprar','vender','rentar-arrendador','rentar-inquilino','general'].includes(payload.interest)?payload.interest:'',property_id:trackedProperty()});status.textContent=form.dataset.kind==='contact'?'Recibimos tu solicitud. El equipo de Confort4 revisará tu mensaje y se pondrá en contacto contigo.':result.message;form.classList.add('is-complete');$$('input,select,textarea,button',form).forEach(el=>el.disabled=true);button.textContent='Recibido';status.focus();if(payload.kind==='contact')window.setTimeout(()=>window.location.assign(new URL('gracias/',document.baseURI).href),450);}
- catch(error){status.textContent=error.name==='TimeoutError'?'La conexión tardó demasiado. Intenta de nuevo; evitaremos duplicar el envío.':error.message||'No se pudo enviar. Usa WhatsApp o intenta otra vez.';if(fallback)fallback.hidden=false;status.classList.add('is-error');button.disabled=false;button.innerHTML=label;status.focus();}
+ catch(error){status.textContent=(error.name==='TimeoutError'?'La conexión tardó demasiado. ':'No pudimos confirmar el envío. ')+'Conservamos tus datos en este formulario. Intenta de nuevo'+(fallback?' o escríbenos por WhatsApp.':'.');if(fallback)fallback.hidden=false;status.classList.add('is-error');button.disabled=false;button.innerHTML=label;status.focus();}
  finally{form.removeAttribute('aria-busy');}
 });
 if(page==='property'&&!bundle.properties.some(p=>p.id===params.id)){const cached=storage.get('property-preview',null);if(cached?.id===params.id&&Array.isArray(cached.imagenes))bundle.properties.push(cached);}

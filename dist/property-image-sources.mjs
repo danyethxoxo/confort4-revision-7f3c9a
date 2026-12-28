@@ -1,4 +1,4 @@
-import {sources} from './property-image-manifest.mjs?v=teamcover2';
+import {sources} from './property-image-manifest.mjs?v=pulido28';
 import {originalPhotoURL,photoGatewayURL,PHOTO_PROFILES} from './photo-policy.mjs?v=c4db1';
 const aliases=new Map(Object.values(sources).flatMap(variants=>Object.values(variants).map(asset=>[asset,variants])));
 export function propertyImageSource(value,size='card'){
